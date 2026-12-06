@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="it" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Utenti - HomeHub</title>
+</head>
+<body>
+<main>
+    <h1>Gestione utenti</h1>
+    <p><a th:href="@{/admin}">Area amministratore</a> · <a th:href="@{/}">Home</a></p>
+
+    <p th:if="${successMessage}" th:text="${successMessage}" role="status"></p>
+
+    <section>
+        <h2>Crea un account</h2>
+        <form th:action="@{/admin/users}" th:object="${userForm}" method="post">
+            <label for="username">Nome utente</label>
+            <input id="username" type="text" th:field="*{username}" autocomplete="off" required maxlength="64">
+            <p th:if="${#fields.hasErrors('username')}" th:errors="*{username}" role="alert"></p>
+
+            <label for="displayName">Nome visualizzato</label>
+            <input id="displayName" type="text" th:field="*{displayName}" required maxlength="100">
+            <p th:if="${#fields.hasErrors('displayName')}" th:errors="*{displayName}" role="alert"></p>
+
+            <label for="email">Email (facoltativa)</label>
+            <input id="email" type="email" th:field="*{email}" maxlength="190">
+            <p th:if="${#fields.hasErrors('email')}" th:errors="*{email}" role="alert"></p>
+
+            <label for="password">Password iniziale (8-72 byte UTF-8)</label>
+            <input id="password" type="password" th:field="*{password}" autocomplete="new-password" required minlength="8" maxlength="72">
+            <p th:if="${#fields.hasErrors('password')}" th:errors="*{password}" role="alert"></p>
+
+            <label for="role">Ruolo</label>
+            <select id="role" th:field="*{role}" required>
+                <option value="">Seleziona un ruolo</option>
+                <option th:each="role : ${roles}" th:value="${role}" th:text="${role}"></option>
+            </select>
+            <p th:if="${#fields.hasErrors('role')}" th:errors="*{role}" role="alert"></p>
+
+            <button type="submit">Crea utente</button>
+        </form>
+    </section>
+
+    <section>
+        <h2>Account esistenti</h2>
+        <p th:if="${#lists.isEmpty(users)}">Nessun account disponibile.</p>
+        <table th:unless="${#lists.isEmpty(users)}">
+            <thead>
+            <tr>
+                <th scope="col">Nome utente</th>
+                <th scope="col">Nome</th>
+                <th scope="col">Email</th>
+                <th scope="col">Ruoli</th>
+                <th scope="col">Creato il</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="user : ${users}">
+                <td th:text="${user.username}"></td>
+                <td th:text="${user.displayName}"></td>
+                <td th:text="${user.email ?: '—'}"></td>
+                <td th:text="${#strings.listJoin(user.roles, ', ')}"></td>
+                <td th:text="${user.createdAt}"></td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+</main>
+</body>
+</html>

@@ -1,4 +1,4 @@
-package it.maurizioc.HomeLab.core.security;
+package it.homehub.core.security;
 
 import java.sql.PreparedStatement;
 import java.sql.Statement;
@@ -79,7 +79,13 @@ public class AdminAccountBootstrapper implements ApplicationRunner {
 			return statement;
 		}, keyHolder);
 
-		Number userId = keyHolder.getKey();
+		Number userId = keyHolder.getKeys().entrySet().stream()
+				.filter(entry -> "id".equalsIgnoreCase(entry.getKey()))
+				.map(java.util.Map.Entry::getValue)
+				.filter(Number.class::isInstance)
+				.map(Number.class::cast)
+				.findFirst()
+				.orElse(null);
 		if (userId == null) {
 			throw new IllegalStateException("The database did not return an ID for the bootstrap administrator.");
 		}

@@ -1,13 +1,13 @@
-package it.maurizioc.HomeLab;
+package it.homehub;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 @SpringBootApplication
-public class HomeLabApplication {
+public class HomeHubApplication {
 
 	public static void main(String[] args) {
-		SpringApplication.run(HomeLabApplication.class, args);
+		SpringApplication.run(HomeHubApplication.class, args);
 	}
 
 }

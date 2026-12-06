@@ -52,7 +52,16 @@ For an **existing** volume, preserve its data: do not run `docker compose down -
 
 ```text
 src/main/java/it/homehub/
-├── core/            # security, users, permissions, settings, moduleregistry, dashboard, widgets, notifications
-├── modules/         # family (board, tasks, shopping), household (vehicles, maintenance), homelab
-├── integrations/    # nextcloud, jellyfin, navidrome, immich, homeassistant, motioneye, proxmox
-└── shared/
+├── HomeHubApplication.java
+├── core/
+│   ├── security/    # autenticazione web e configurazione Spring Security
+│   └── users/       # utenti, ruoli e gestione account
+└── web/             # controller e pagine Thymeleaf
+
+```
+
+Questa è la struttura concreta della prima slice. Le aree `modules/`, `integrations/` e `shared/` verranno introdotte insieme alle rispettive feature, evitando package e classi vuoti. Per i futuri domini nativi, mantenere i confini per feature (ad esempio `modules/family/tasks`) e aggiungere solo i componenti necessari a una feature verticale.
+
+### Gestione utenti
+
+Un amministratore può aprire `/admin/users` per visualizzare gli account e creare utenti `MEMBER` o `GUEST`. L’amministratore imposta la password iniziale e la comunica fuori banda; l’applicazione la salva tramite l’encoder BCrypt. Non sono previste registrazione pubblica o assegnazione del ruolo `ADMIN` da questa schermata. La feature riutilizza le tabelle utenti e ruoli esistenti, quindi non richiede una nuova migrazione Flyway.

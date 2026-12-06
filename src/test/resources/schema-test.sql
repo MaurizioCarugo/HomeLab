@@ -2,9 +2,16 @@ CREATE TABLE users (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
     username VARCHAR(64) NOT NULL UNIQUE,
     display_name VARCHAR(100) NOT NULL,
+    email VARCHAR(190) UNIQUE,
     password_hash VARCHAR(255) NOT NULL,
     enabled BOOLEAN NOT NULL DEFAULT TRUE,
-    account_locked BOOLEAN NOT NULL DEFAULT FALSE
+    account_locked BOOLEAN NOT NULL DEFAULT FALSE,
+    preferred_timezone VARCHAR(64),
+    preferred_locale VARCHAR(16),
+    theme_preference VARCHAR(32),
+    last_login_at TIMESTAMP,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE roles (

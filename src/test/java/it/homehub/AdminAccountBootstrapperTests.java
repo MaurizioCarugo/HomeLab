@@ -1,4 +1,4 @@
-package it.maurizioc.HomeLab;
+package it.homehub;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
@@ -15,7 +15,7 @@ import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
-import it.maurizioc.HomeLab.core.security.AdminAccountBootstrapper;
+import it.homehub.core.security.AdminAccountBootstrapper;
 
 class AdminAccountBootstrapperTests {
 
