@@ -9,7 +9,20 @@
 <main>
     <h1>HomeHub</h1>
     <p>Accesso effettuato come <span th:text="${#authentication.name}">utente</span>.</p>
-    <p><a th:href="@{/family/tasks}">Attività di famiglia</a></p>
+    <section aria-labelledby="task-summary-heading">
+        <h2 id="task-summary-heading">Attività di famiglia</h2>
+        <p>Attività aperte: <strong th:text="${taskSummary.openCount}">0</strong></p>
+        <h3>Scadenze nei prossimi 7 giorni (incluse le scadute)</h3>
+        <p th:if="${#lists.isEmpty(taskSummary.dueTasks)}">Nessuna attività in scadenza.</p>
+        <ul th:unless="${#lists.isEmpty(taskSummary.dueTasks)}">
+            <li th:each="task : ${taskSummary.dueTasks}">
+                <span th:text="${task.title}">Attività</span>
+                <span> — <time th:datetime="${task.dueDate}"
+                               th:text="${#temporals.format(task.dueDate, 'dd/MM/yyyy')}"></time></span>
+            </li>
+        </ul>
+        <p><a th:href="@{/family/tasks}">Vedi tutte le attività</a></p>
+    </section>
     <form th:action="@{/logout}" method="post">
         <button type="submit">Esci</button>
     </form>

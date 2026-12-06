@@ -47,6 +47,18 @@ public class FamilyTaskService {
 	}
 
 	@Transactional(readOnly = true)
+	public FamilyTaskSummary summarizeOpenTasks(LocalDate today) {
+		List<FamilyTaskView> dueTasks = occurrenceRepository
+				.findTop5ByStatusAndDueDateLessThanEqualOrderByDueDateAscIdAsc(
+						TaskStatus.OPEN,
+						today.plusDays(7))
+				.stream()
+				.map(FamilyTaskService::toView)
+				.toList();
+		return new FamilyTaskSummary(occurrenceRepository.countByStatus(TaskStatus.OPEN), dueTasks);
+	}
+
+	@Transactional(readOnly = true)
 	public List<TaskAssigneeOption> findAssignees() {
 		return userRepository.findEnabledUsersWithRoles(ASSIGNEE_ROLES).stream()
 				.map(user -> new TaskAssigneeOption(user.getId(), user.getDisplayName(), user.getUsername()))

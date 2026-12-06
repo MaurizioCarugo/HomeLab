@@ -76,3 +76,5 @@ Non sono previste registrazione pubblica, cancellazione definitiva degli account
 La bacheca condivisa è disponibile in `/family/tasks`. Gli account `MEMBER` e `ADMIN` possono creare, modificare e completare attività; `GUEST` può consultare tutte le attività senza modificarle. Titolo obbligatorio, descrizione e scadenza facoltative per le attività singole; l'assegnazione è opzionale e consentita solo a account attivi `MEMBER` o `ADMIN`.
 
 Sono supportate ricorrenze giornaliere, settimanali e mensili. Le attività ricorrenti richiedono una scadenza e, al completamento, conservano l'occorrenza nello storico e creano la successiva. Le ricorrenze mensili mantengono il giorno originario anche dopo un mese più corto. Le attività completate non si riaprono e non si eliminano; per interrompere una serie si modifica la ricorrenza dell'attività aperta.
+
+La Home mostra il conteggio globale delle attività aperte e fino a cinque scadenze nei prossimi sette giorni, incluse quelle già scadute. Le attività aperte senza scadenza sono incluse nel conteggio ma non nell'elenco delle scadenze.

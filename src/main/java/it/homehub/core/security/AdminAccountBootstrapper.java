@@ -3,6 +3,7 @@ package it.homehub.core.security;
 import java.sql.PreparedStatement;
 import java.sql.Statement;
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.ApplicationArguments;
@@ -81,13 +82,17 @@ public class AdminAccountBootstrapper implements ApplicationRunner {
 			return statement;
 		}, keyHolder);
 
-		Number userId = keyHolder.getKeys().entrySet().stream()
-				.filter(entry -> "id".equalsIgnoreCase(entry.getKey()))
-				.map(java.util.Map.Entry::getValue)
-				.filter(Number.class::isInstance)
-				.map(Number.class::cast)
-				.findFirst()
-				.orElse(null);
+		Map<String, Object> generatedKeys = keyHolder.getKeys();
+		Number userId = generatedKeys == null
+				? null
+				: generatedKeys.entrySet().stream()
+						.filter(entry -> "id".equalsIgnoreCase(entry.getKey())
+								|| "generated_key".equalsIgnoreCase(entry.getKey()))
+						.map(Map.Entry::getValue)
+						.filter(Number.class::isInstance)
+						.map(Number.class::cast)
+						.findFirst()
+						.orElse(null);
 		if (userId == null) {
 			throw new IllegalStateException("The database did not return an ID for the bootstrap administrator.");
 		}

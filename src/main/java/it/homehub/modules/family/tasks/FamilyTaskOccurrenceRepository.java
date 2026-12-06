@@ -1,5 +1,6 @@
 package it.homehub.modules.family.tasks;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -14,6 +15,13 @@ public interface FamilyTaskOccurrenceRepository extends JpaRepository<FamilyTask
 
 	@EntityGraph(attributePaths = {"series", "assignedUser"})
 	List<FamilyTaskOccurrence> findAllByOrderByIdAsc();
+
+	long countByStatus(TaskStatus status);
+
+	@EntityGraph(attributePaths = {"series", "assignedUser"})
+	List<FamilyTaskOccurrence> findTop5ByStatusAndDueDateLessThanEqualOrderByDueDateAscIdAsc(
+			TaskStatus status,
+			LocalDate dueDate);
 
 	@EntityGraph(attributePaths = {"series", "assignedUser"})
 	@Query("select occurrence from FamilyTaskOccurrence occurrence where occurrence.id = :id")

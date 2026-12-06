@@ -1,6 +1,7 @@
 package it.homehub;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.nio.charset.StandardCharsets;
@@ -8,11 +9,14 @@ import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.nio.file.Path;
 
+import it.homehub.core.security.AdminAccountBootstrapper;
+import org.springframework.boot.DefaultApplicationArguments;
 import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.Test;
 import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.testcontainers.containers.MySQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
@@ -70,6 +74,29 @@ class FlywayMySqlMigrationTests {
 				MYSQL.getJdbcUrl(),
 				MYSQL.getUsername(),
 				MYSQL.getPassword()));
+		AdminAccountBootstrapper bootstrapper = new AdminAccountBootstrapper(
+				runtimeJdbcTemplate,
+				new BCryptPasswordEncoder(),
+				"bootstrap-admin",
+				"test-admin-password");
+		bootstrapper.run(new DefaultApplicationArguments(new String[0]));
+		assertNotNull(runtimeJdbcTemplate.queryForObject(
+				"SELECT id FROM users WHERE username = ?",
+				Long.class,
+				"bootstrap-admin"));
+		assertEquals(1, runtimeJdbcTemplate.queryForObject("""
+				SELECT COUNT(*)
+				FROM users u
+				JOIN user_roles ur ON ur.user_id = u.id
+				JOIN roles r ON r.id = ur.role_id
+				WHERE u.username = ? AND r.code = 'ADMIN'
+				""", Integer.class, "bootstrap-admin"));
+		bootstrapper.run(new DefaultApplicationArguments(new String[0]));
+		assertEquals(1, runtimeJdbcTemplate.queryForObject(
+				"SELECT COUNT(*) FROM users WHERE username = ?",
+				Integer.class,
+				"bootstrap-admin"));
+
 		runtimeJdbcTemplate.update(
 				"INSERT INTO users (username, display_name, password_hash) VALUES (?, ?, ?)",
 				"runtime-test",
