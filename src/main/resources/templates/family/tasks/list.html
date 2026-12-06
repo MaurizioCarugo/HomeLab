@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="it" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Attività di famiglia - HomeHub</title>
+</head>
+<body>
+<main>
+    <h1>Attività di famiglia</h1>
+    <p><a th:href="@{/}">Home</a></p>
+
+    <p th:if="${successMessage}" th:text="${successMessage}" role="status"></p>
+    <p th:if="${errorMessage}" th:text="${errorMessage}" role="alert"></p>
+
+    <p th:if="${canWrite}">
+        <a th:href="@{/family/tasks/new}">Nuova attività</a>
+    </p>
+    <p th:if="${!canWrite}">Accesso in sola lettura.</p>
+
+    <p th:if="${#lists.isEmpty(tasks)}">Non ci sono ancora attività.</p>
+    <ul th:unless="${#lists.isEmpty(tasks)}">
+        <li th:each="task : ${tasks}">
+            <article>
+                <h2 th:text="${task.title}">Attività</h2>
+                <p th:if="${task.description}" th:text="${task.description}"></p>
+                <p th:if="${task.dueDate}">
+                    Scadenza: <time th:datetime="${task.dueDate}"
+                                    th:text="${#temporals.format(task.dueDate, 'dd/MM/yyyy')}"></time>
+                </p>
+                <p th:if="${task.assigneeName}">
+                    Assegnata a <span th:text="${task.assigneeName}"></span>
+                </p>
+                <p>
+                    Stato: <span th:text="${task.status.label}"></span>
+                    <span th:if="${task.recurrenceFrequency}">
+                        · Ricorrenza <span th:text="${task.recurrenceFrequency.label}"></span>
+                    </span>
+                </p>
+                <div th:if="${canWrite and task.status.name() == 'OPEN'}">
+                    <a th:href="@{/family/tasks/{id}/edit(id=${task.id})}">Modifica</a>
+                    <form th:action="@{/family/tasks/{id}/complete(id=${task.id})}" method="post">
+                        <button type="submit">Completa</button>
+                    </form>
+                </div>
+            </article>
+        </li>
+    </ul>
+</main>
+</body>
+</html>

@@ -16,6 +16,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.time.LocalDate;
+import java.util.List;
+
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -38,6 +41,10 @@ import it.homehub.core.users.UserCreationRequest;
 import it.homehub.core.users.UserManagementService;
 import it.homehub.core.users.UserRole;
 import it.homehub.core.users.UserUpdateRequest;
+import it.homehub.modules.family.tasks.FamilyTaskForm;
+import it.homehub.modules.family.tasks.FamilyTaskService;
+import it.homehub.modules.family.tasks.TaskFrequency;
+import it.homehub.modules.family.tasks.TaskOperationException;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -61,6 +68,9 @@ class HomeHubApplicationTests {
 
 	@Autowired
 	private PasswordChangeService passwordChangeService;
+
+	@Autowired
+	private FamilyTaskService familyTaskService;
 
 	@Test
 	void contextLoads() {
@@ -246,7 +256,9 @@ class HomeHubApplicationTests {
 		assertTrue(hasAuthority(guest, SecurityAuthorities.BOARD_READ));
 		assertFalse(hasAuthority(guest, SecurityAuthorities.BOARD_WRITE));
 		mockMvc.perform(get("/family/tasks").with(user(guest)))
-				.andExpect(status().isNotFound());
+				.andExpect(status().isOk());
+		mockMvc.perform(get("/family/tasks/new").with(user(guest)))
+				.andExpect(status().isForbidden());
 		mockMvc.perform(post("/family/tasks").with(user(guest)).with(csrf()))
 				.andExpect(status().isForbidden());
 
@@ -257,11 +269,210 @@ class HomeHubApplicationTests {
 		assertTrue(hasAuthority(member, SecurityAuthorities.BOARD_READ));
 		assertTrue(hasAuthority(member, SecurityAuthorities.BOARD_WRITE));
 		mockMvc.perform(post("/family/tasks").with(user(member)).with(csrf()))
-				.andExpect(status().isNotFound());
+				.andExpect(status().isOk());
+		mockMvc.perform(get("/family/tasks/new").with(user(member)))
+				.andExpect(status().isOk());
+		mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+				.delete("/family/tasks")
+				.with(user(member))
+				.with(csrf()))
+				.andExpect(status().isForbidden());
 
 		UserDetails admin = userDetailsService.loadUserByUsername("test-admin");
 		assertTrue(hasAuthority(admin, SecurityAuthorities.USER_MANAGE));
 		assertTrue(hasAuthority(admin, SecurityAuthorities.BOARD_WRITE));
+	}
+
+	@Test
+	void memberCanManageSharedTasksAndGuestCanOnlyRead() throws Exception {
+		Long assigneeId = createMemberAccount("task-ui-member");
+		assertTrue(familyTaskService.findAssignees().stream()
+				.anyMatch(assignee -> "test-admin".equals(assignee.username())));
+		UserDetails member = userDetailsService.loadUserByUsername("task-ui-member");
+		mockMvc.perform(get("/family/tasks/new").with(user(member)))
+				.andExpect(status().isOk());
+
+		mockMvc.perform(post("/family/tasks")
+				.with(user(member))
+				.with(csrf())
+				.param("title", "Pulire il filtro")
+				.param("description", "Filtro della cucina")
+				.param("dueDate", "2027-01-31")
+				.param("assignedUserId", assigneeId.toString())
+				.param("recurrenceFrequency", "MONTHLY"))
+				.andExpect(status().is3xxRedirection())
+				.andExpect(redirectedUrl("/family/tasks"));
+
+		Long occurrenceId = jdbcTemplate.queryForObject(
+				"SELECT id FROM family_task_occurrences WHERE title = ?",
+				Long.class,
+				"Pulire il filtro");
+		mockMvc.perform(get("/family/tasks").with(user(member)))
+				.andExpect(status().isOk())
+				.andExpect(content().string(org.hamcrest.Matchers.containsString("Pulire il filtro")));
+		mockMvc.perform(get("/family/tasks/{id}/edit", occurrenceId).with(user(member)))
+				.andExpect(status().isOk())
+				.andExpect(content().string(org.hamcrest.Matchers.containsString("Ogni mese")));
+		mockMvc.perform(post("/family/tasks/{id}/complete", occurrenceId)
+				.with(user(member))
+				.with(csrf()))
+				.andExpect(status().is3xxRedirection());
+
+		createGuestAccount("task-ui-guest");
+		UserDetails guest = userDetailsService.loadUserByUsername("task-ui-guest");
+		assertFalse(familyTaskService.findAssignees().stream()
+				.anyMatch(assignee -> "task-ui-guest".equals(assignee.username())));
+		mockMvc.perform(get("/family/tasks").with(user(guest)))
+				.andExpect(status().isOk())
+				.andExpect(content().string(org.hamcrest.Matchers.containsString("Pulire il filtro")));
+		mockMvc.perform(post("/family/tasks/{id}/complete", occurrenceId)
+				.with(user(guest))
+				.with(csrf()))
+				.andExpect(status().isForbidden());
+		mockMvc.perform(get("/family/tasks/{id}/edit", occurrenceId).with(user(guest)))
+				.andExpect(status().isForbidden());
+	}
+
+	@Test
+	void monthlyRecurringTaskKeepsHistoryAndAnchorsToOriginalDay() {
+		Long assigneeId = createMemberAccount("monthly-task-member");
+		FamilyTaskForm form = taskForm(
+				"Controllare filtro",
+				LocalDate.of(2027, 1, 31),
+				TaskFrequency.MONTHLY,
+				assigneeId);
+		Long firstOccurrenceId = familyTaskService.create(form);
+
+		familyTaskService.complete(firstOccurrenceId);
+		Long seriesId = jdbcTemplate.queryForObject(
+				"SELECT series_id FROM family_task_occurrences WHERE id = ?",
+				Long.class,
+				firstOccurrenceId);
+		List<LocalDate> dueDates = jdbcTemplate.query(
+				"SELECT due_date FROM family_task_occurrences WHERE series_id = ? ORDER BY sequence_number",
+				(resultSet, rowNumber) -> resultSet.getDate("due_date").toLocalDate(),
+				seriesId);
+		assertEquals(List.of(LocalDate.of(2027, 1, 31), LocalDate.of(2027, 2, 28)), dueDates);
+		assertEquals(1, jdbcTemplate.queryForObject(
+				"SELECT COUNT(*) FROM family_task_occurrences WHERE series_id = ? AND status = 'COMPLETED'",
+				Integer.class,
+				seriesId));
+
+		assertTrue(org.junit.jupiter.api.Assertions.assertThrows(
+				TaskOperationException.class,
+				() -> familyTaskService.complete(firstOccurrenceId))
+				.getMessage().contains("già stata completata"));
+		assertTrue(org.junit.jupiter.api.Assertions.assertThrows(
+				TaskOperationException.class,
+				() -> familyTaskService.update(firstOccurrenceId, form))
+				.getMessage().contains("non possono essere modificate"));
+		assertEquals(2, jdbcTemplate.queryForObject(
+				"SELECT COUNT(*) FROM family_task_occurrences WHERE series_id = ?",
+				Integer.class,
+				seriesId));
+
+		Long secondOccurrenceId = jdbcTemplate.queryForObject(
+				"SELECT id FROM family_task_occurrences WHERE series_id = ? AND sequence_number = 2",
+				Long.class,
+				seriesId);
+		FamilyTaskForm secondForm = familyTaskService.findForm(secondOccurrenceId);
+		familyTaskService.update(secondOccurrenceId, secondForm);
+		familyTaskService.complete(secondOccurrenceId);
+		assertEquals(LocalDate.of(2027, 3, 31), jdbcTemplate.queryForObject(
+				"SELECT due_date FROM family_task_occurrences WHERE series_id = ? AND sequence_number = 3",
+				LocalDate.class,
+				seriesId));
+	}
+
+	@Test
+	void oneOffTaskCanBeCreatedWithoutDueDateAndDoesNotCreateAnotherOccurrence() {
+		Long occurrenceId = familyTaskService.create(taskForm("Riordinare ingresso", null, null, null));
+		familyTaskService.complete(occurrenceId);
+
+		assertEquals(1, jdbcTemplate.queryForObject(
+				"SELECT COUNT(*) FROM family_task_occurrences WHERE id = ?",
+				Integer.class,
+				occurrenceId));
+		assertEquals("COMPLETED", jdbcTemplate.queryForObject(
+				"SELECT status FROM family_task_occurrences WHERE id = ?",
+				String.class,
+				occurrenceId));
+		assertNotNull(jdbcTemplate.queryForObject(
+				"SELECT completed_at FROM family_task_occurrences WHERE id = ?",
+				java.sql.Timestamp.class,
+				occurrenceId));
+	}
+
+	@Test
+	void stoppingRecurrenceAndRejectingGuestAssigneesWorks() {
+		Long guestId = createGuestAccount("task-guest");
+		FamilyTaskForm form = taskForm(
+				"Attività ricorrente",
+				LocalDate.of(2027, 2, 1),
+				TaskFrequency.WEEKLY,
+				null);
+		Long firstOccurrenceId = familyTaskService.create(form);
+		familyTaskService.complete(firstOccurrenceId);
+		Long seriesId = jdbcTemplate.queryForObject(
+				"SELECT series_id FROM family_task_occurrences WHERE id = ?",
+				Long.class,
+				firstOccurrenceId);
+		Long secondOccurrenceId = jdbcTemplate.queryForObject(
+				"SELECT id FROM family_task_occurrences WHERE sequence_number = 2 AND series_id = ?",
+				Long.class,
+				seriesId);
+		assertEquals(LocalDate.of(2027, 2, 8), jdbcTemplate.queryForObject(
+				"SELECT due_date FROM family_task_occurrences WHERE id = ?",
+				LocalDate.class,
+				secondOccurrenceId));
+
+		FamilyTaskForm nextForm = familyTaskService.findForm(secondOccurrenceId);
+		nextForm.setRecurrenceFrequency(null);
+		familyTaskService.update(secondOccurrenceId, nextForm);
+		familyTaskService.complete(secondOccurrenceId);
+		assertEquals(2, jdbcTemplate.queryForObject(
+				"SELECT COUNT(*) FROM family_task_occurrences WHERE series_id = ?",
+				Integer.class,
+				seriesId));
+
+		Long dailyOccurrenceId = familyTaskService.create(taskForm(
+				"Annaffiare piante",
+				LocalDate.of(2027, 2, 1),
+				TaskFrequency.DAILY,
+				null));
+		familyTaskService.complete(dailyOccurrenceId);
+		Long dailySeriesId = jdbcTemplate.queryForObject(
+				"SELECT series_id FROM family_task_occurrences WHERE id = ?",
+				Long.class,
+				dailyOccurrenceId);
+		assertEquals(LocalDate.of(2027, 2, 2), jdbcTemplate.queryForObject(
+				"SELECT due_date FROM family_task_occurrences WHERE sequence_number = 2 AND series_id = ?",
+				LocalDate.class,
+				dailySeriesId));
+
+		FamilyTaskForm invalidAssignee = taskForm("Assegnazione non valida", null, null, guestId);
+		assertTrue(org.junit.jupiter.api.Assertions.assertThrows(
+				TaskOperationException.class,
+				() -> familyTaskService.create(invalidAssignee))
+				.getMessage().contains("MEMBER o ADMIN"));
+
+		Long disabledMemberId = createMemberAccount("disabled-task-assignee");
+		jdbcTemplate.update("UPDATE users SET enabled = FALSE WHERE id = ?", disabledMemberId);
+		FamilyTaskForm inactiveAssignee = taskForm("Assegnazione a account disattivato", null, null, disabledMemberId);
+		assertTrue(org.junit.jupiter.api.Assertions.assertThrows(
+				TaskOperationException.class,
+				() -> familyTaskService.create(inactiveAssignee))
+				.getMessage().contains("account attivo"));
+
+		FamilyTaskForm missingRecurrenceDate = taskForm(
+				"Ricorrenza senza data",
+				null,
+				TaskFrequency.DAILY,
+				null);
+		TaskOperationException dateException = org.junit.jupiter.api.Assertions.assertThrows(
+				TaskOperationException.class,
+				() -> familyTaskService.create(missingRecurrenceDate));
+		assertEquals("dueDate", dateException.getField());
 	}
 
 	@Test
@@ -384,6 +595,37 @@ class HomeHubApplicationTests {
 				new SimpleGrantedAuthority(SecurityAuthorities.USER_MANAGE),
 				new SimpleGrantedAuthority(SecurityAuthorities.BOARD_READ),
 				new SimpleGrantedAuthority(SecurityAuthorities.BOARD_WRITE));
+	}
+
+	private Long createMemberAccount(String username) {
+		String temporaryPassword = userManagementService.createUser(accountRequest(username, UserRole.MEMBER));
+		passwordChangeService.changePassword(username, temporaryPassword, "valid-member-password");
+		return jdbcTemplate.queryForObject(
+				"SELECT id FROM users WHERE username = ?",
+				Long.class,
+				username);
+	}
+
+	private Long createGuestAccount(String username) {
+		String temporaryPassword = userManagementService.createUser(accountRequest(username, UserRole.GUEST));
+		passwordChangeService.changePassword(username, temporaryPassword, "valid-guest-password");
+		return jdbcTemplate.queryForObject(
+				"SELECT id FROM users WHERE username = ?",
+				Long.class,
+				username);
+	}
+
+	private static FamilyTaskForm taskForm(
+			String title,
+			LocalDate dueDate,
+			TaskFrequency frequency,
+			Long assignedUserId) {
+		FamilyTaskForm form = new FamilyTaskForm();
+		form.setTitle(title);
+		form.setDueDate(dueDate);
+		form.setRecurrenceFrequency(frequency);
+		form.setAssignedUserId(assignedUserId);
+		return form;
 	}
 
 	private static UserCreationRequest accountRequest(String username, UserRole role) {

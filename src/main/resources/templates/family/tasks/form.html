@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="it" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${taskId == null ? 'Nuova attività' : 'Modifica attività'} + ' - HomeHub'">Attività - HomeHub</title>
+</head>
+<body>
+<main>
+    <h1 th:text="${taskId == null ? 'Nuova attività' : 'Modifica attività'}">Attività</h1>
+    <p><a th:href="@{/family/tasks}">Torna alle attività</a></p>
+
+    <form th:action="${taskId == null} ? @{/family/tasks} : @{/family/tasks/{id}(id=${taskId})}"
+          th:object="${taskForm}" method="post">
+        <div th:if="${#fields.hasGlobalErrors()}" role="alert">
+            <p th:each="error : ${#fields.globalErrors()}" th:text="${error}"></p>
+        </div>
+        <label for="title">Titolo</label>
+        <input id="title" type="text" th:field="*{title}" required maxlength="160">
+        <p th:if="${#fields.hasErrors('title')}" th:errors="*{title}" role="alert"></p>
+
+        <label for="description">Descrizione (facoltativa)</label>
+        <textarea id="description" th:field="*{description}" maxlength="5000"></textarea>
+        <p th:if="${#fields.hasErrors('description')}" th:errors="*{description}" role="alert"></p>
+
+        <label for="dueDate">Scadenza (facoltativa per attività singole)</label>
+        <input id="dueDate" type="date" th:field="*{dueDate}">
+        <p th:if="${#fields.hasErrors('dueDate')}" th:errors="*{dueDate}" role="alert"></p>
+
+        <label for="assignedUserId">Assegnatario (facoltativo)</label>
+        <select id="assignedUserId" th:field="*{assignedUserId}">
+            <option value="">Nessun assegnatario</option>
+            <option th:each="assignee : ${assignees}"
+                    th:value="${assignee.id}"
+                    th:text="${assignee.displayName + ' (' + assignee.username + ')'}"></option>
+        </select>
+        <p th:if="${#fields.hasErrors('assignedUserId')}" th:errors="*{assignedUserId}" role="alert"></p>
+
+        <label for="recurrenceFrequency">Ricorrenza</label>
+        <select id="recurrenceFrequency" th:field="*{recurrenceFrequency}">
+            <option value="">Nessuna (attività singola)</option>
+            <option th:each="frequency : ${frequencies}"
+                    th:value="${frequency}"
+                    th:text="${frequency.label}"></option>
+        </select>
+        <p>Le attività ricorrenti richiedono una scadenza. Completandole si crea la prossima occorrenza.</p>
+        <p th:if="${#fields.hasErrors('recurrenceFrequency')}" th:errors="*{recurrenceFrequency}" role="alert"></p>
+
+        <button type="submit">Salva attività</button>
+    </form>
+</main>
+</body>
+</html>

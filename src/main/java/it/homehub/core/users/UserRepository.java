@@ -2,6 +2,7 @@ package it.homehub.core.users;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.Collection;
 
 import jakarta.persistence.LockModeType;
 
@@ -28,6 +29,15 @@ public interface UserRepository extends JpaRepository<User, Long> {
 	boolean existsByEmail(String email);
 
 	boolean existsByEmailAndIdNot(String email, Long id);
+
+	@Query("""
+			select distinct u
+			from User u
+			join u.roles r
+			where u.enabled = true and r.code in :roleCodes
+			order by u.displayName
+			""")
+	List<User> findEnabledUsersWithRoles(@Param("roleCodes") Collection<String> roleCodes);
 
 	@Lock(LockModeType.PESSIMISTIC_WRITE)
 	@Query("select distinct u from User u join u.roles r where r.code = 'ADMIN' and u.enabled = true")

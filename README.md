@@ -2,7 +2,7 @@
 
 **HomeHub** is a self-hosted, modular, and customizable platform designed as a **Family Hub** for a single family or household. It brings together native everyday tools, a composable personal dashboard, household management, homelab monitoring, and integrations with specialized external services—without trying to replace mature software built for those specific roles[cite: 1].
 
-> **Project status:** Active early development — **Phase 0 (Foundations)** with a Spring Boot modular monolith, MySQL 8.x, Flyway migrations, and Docker Compose[cite: 1].
+> **Project status:** Active early development — Spring Boot modular monolith with account management and the first shared family task board slice, using MySQL 8.x, Flyway migrations, and Docker Compose[cite: 1].
 
 ---
 
@@ -56,14 +56,23 @@ src/main/java/it/homehub/
 ├── core/
 │   ├── security/    # autenticazione web e configurazione Spring Security
 │   └── users/       # utenti, ruoli e gestione account
-└── web/             # controller e pagine Thymeleaf
+├── modules/
+│   └── family/
+│       └── tasks/   # attività condivise, persistenza e flussi del modulo
+└── web/             # pagine e controller trasversali
 
 ```
 
-Questa è la struttura concreta della prima slice. Le aree `modules/`, `integrations/` e `shared/` verranno introdotte insieme alle rispettive feature, evitando package e classi vuoti. Per i futuri domini nativi, mantenere i confini per feature (ad esempio `modules/family/tasks`) e aggiungere solo i componenti necessari a una feature verticale.
+Questa è la struttura concreta delle slice implementate. Le aree `integrations/` e `shared/` verranno introdotte insieme alle rispettive feature, evitando package e classi vuoti. Per i futuri domini nativi, mantenere i confini per feature e aggiungere solo i componenti necessari a una feature verticale.
 
 ### Gestione utenti
 
 Un amministratore con il permesso `USER_MANAGE` può aprire `/admin/users` per creare account `MEMBER` o `GUEST`, aggiornare profilo e ruolo, disattivare account e reimpostare password. Per creazione e reset l’applicazione genera una password temporanea, la mostra una sola volta nell’area admin e ne salva solo l’hash BCrypt. L’utente deve cambiarla al primo accesso; può poi cambiarla autonomamente verificando la password corrente. Una disattivazione o un reset fa scadere le sessioni già aperte.
 
-Non sono previste registrazione pubblica, cancellazione definitiva degli account o assegnazione del ruolo `ADMIN` da questa schermata. Un amministratore non può disattivare sé stesso né l’ultimo amministratore attivo. I permessi vengono caricati dalle associazioni `role_permissions`: `ADMIN` gestisce gli account e può leggere/scrivere nelle future rotte `/family/tasks`, `MEMBER` può leggere/scrivere e `GUEST` può solo leggere. Le rotte del modulo attività sono protette, ma il relativo CRUD non è ancora implementato.
+Non sono previste registrazione pubblica, cancellazione definitiva degli account o assegnazione del ruolo `ADMIN` da questa schermata. Un amministratore non può disattivare sé stesso né l’ultimo amministratore attivo. I permessi vengono caricati dalle associazioni `role_permissions`: `ADMIN` gestisce gli account; `MEMBER` e `ADMIN` possono leggere e scrivere nella bacheca, mentre `GUEST` può solo leggere.
+
+### Attività di famiglia
+
+La bacheca condivisa è disponibile in `/family/tasks`. Gli account `MEMBER` e `ADMIN` possono creare, modificare e completare attività; `GUEST` può consultare tutte le attività senza modificarle. Titolo obbligatorio, descrizione e scadenza facoltative per le attività singole; l'assegnazione è opzionale e consentita solo a account attivi `MEMBER` o `ADMIN`.
+
+Sono supportate ricorrenze giornaliere, settimanali e mensili. Le attività ricorrenti richiedono una scadenza e, al completamento, conservano l'occorrenza nello storico e creano la successiva. Le ricorrenze mensili mantengono il giorno originario anche dopo un mese più corto. Le attività completate non si riaprono e non si eliminano; per interrompere una serie si modifica la ricorrenza dell'attività aperta.

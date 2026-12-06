@@ -9,6 +9,7 @@
 <main>
     <h1>HomeHub</h1>
     <p>Accesso effettuato come <span th:text="${#authentication.name}">utente</span>.</p>
+    <p><a th:href="@{/family/tasks}">Attività di famiglia</a></p>
     <form th:action="@{/logout}" method="post">
         <button type="submit">Esci</button>
     </form>
