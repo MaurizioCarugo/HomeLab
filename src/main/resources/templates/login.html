@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="it" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Accedi - HomeHub</title>
+</head>
+<body>
+<main>
+    <h1>Accedi a HomeHub</h1>
+    <p th:if="${param.error}">Nome utente o password non validi.</p>
+    <p th:if="${param.logout}">Disconnessione completata.</p>
+    <form th:action="@{/login}" method="post">
+        <label for="username">Nome utente</label>
+        <input id="username" name="username" type="text" autocomplete="username" required autofocus>
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required>
+        <button type="submit">Accedi</button>
+    </form>
+</main>
+</body>
+</html>

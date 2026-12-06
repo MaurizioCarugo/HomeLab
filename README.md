@@ -8,18 +8,18 @@
 
 ## Local setup
 
-1. Copy `.env.example` to `.env` and replace every placeholder password.
+1. Copy `.env.example` to `.env` and replace every placeholder password, including the initial administrator password.
 2. Start the application and MySQL:
    ```powershell
    docker compose up --build
    ```
-3. Open `http://localhost:8080`.
-4. Run the test suite without a local database:
+3. Open `http://localhost:8080/login` and sign in with the initial administrator username and password from `.env`. The administrator is created only on first startup; later starts do not require the bootstrap credentials.
+4. Run the test suite:
    ```powershell
    .\mvnw.cmd test
    ```
 
-The test profile uses an isolated in-memory H2 database. Docker Compose uses MySQL and applies migrations from `src/main/resources/db/migration`.
+The web/security tests use an isolated in-memory H2 database. A Testcontainers test also runs the Flyway migration against MySQL 8.4 and requires Docker. Docker Compose uses MySQL and applies migrations from `src/main/resources/db/migration`.
 
 ---
 

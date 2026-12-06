@@ -20,5 +20,10 @@ spring:
     locations: classpath:db/migration
     baseline-on-migrate: true
 
+homehub:
+  bootstrap-admin:
+    username: ${HOMEHUB_BOOTSTRAP_ADMIN_USERNAME:}
+    password: ${HOMEHUB_BOOTSTRAP_ADMIN_PASSWORD:}
+
 server:
   port: ${SERVER_PORT:8080}
