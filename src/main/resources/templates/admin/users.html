@@ -11,9 +11,16 @@
     <p><a th:href="@{/admin}">Area amministratore</a> · <a th:href="@{/}">Home</a></p>
 
     <p th:if="${successMessage}" th:text="${successMessage}" role="status"></p>
+    <p th:if="${errorMessage}" th:text="${errorMessage}" role="alert"></p>
+    <section th:if="${temporaryPassword}" role="status">
+        <h2>Password temporanea</h2>
+        <p>Comunicala fuori banda. L'utente dovrà cambiarla al primo accesso; questa password viene mostrata una sola volta.</p>
+        <code th:text="${temporaryPassword}"></code>
+    </section>
 
     <section>
         <h2>Crea un account</h2>
+        <p>La password temporanea viene generata automaticamente e mostrata una sola volta dopo la creazione.</p>
         <form th:action="@{/admin/users}" th:object="${userForm}" method="post">
             <label for="username">Nome utente</label>
             <input id="username" type="text" th:field="*{username}" autocomplete="off" required maxlength="64">
@@ -26,10 +33,6 @@
             <label for="email">Email (facoltativa)</label>
             <input id="email" type="email" th:field="*{email}" maxlength="190">
             <p th:if="${#fields.hasErrors('email')}" th:errors="*{email}" role="alert"></p>
-
-            <label for="password">Password iniziale (8-72 byte UTF-8)</label>
-            <input id="password" type="password" th:field="*{password}" autocomplete="new-password" required minlength="8" maxlength="72">
-            <p th:if="${#fields.hasErrors('password')}" th:errors="*{password}" role="alert"></p>
 
             <label for="role">Ruolo</label>
             <select id="role" th:field="*{role}" required>
@@ -52,7 +55,10 @@
                 <th scope="col">Nome</th>
                 <th scope="col">Email</th>
                 <th scope="col">Ruoli</th>
+                <th scope="col">Stato</th>
+                <th scope="col">Cambio password</th>
                 <th scope="col">Creato il</th>
+                <th scope="col">Gestisci</th>
             </tr>
             </thead>
             <tbody>
@@ -61,7 +67,10 @@
                 <td th:text="${user.displayName}"></td>
                 <td th:text="${user.email ?: '—'}"></td>
                 <td th:text="${#strings.listJoin(user.roles, ', ')}"></td>
+                <td th:text="${user.enabled ? 'Attivo' : 'Disattivato'}"></td>
+                <td th:text="${user.mustChangePassword ? 'Al prossimo accesso' : 'Non richiesto'}"></td>
                 <td th:text="${user.createdAt}"></td>
+                <td><a th:href="@{/admin/users/{id}/edit(id=${user.id})}">Modifica</a></td>
             </tr>
             </tbody>
         </table>

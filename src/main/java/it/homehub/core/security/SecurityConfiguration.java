@@ -1,11 +1,16 @@
 package it.homehub.core.security;
 
+import org.springframework.http.HttpMethod;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.core.session.SessionRegistry;
+import org.springframework.security.core.session.SessionRegistryImpl;
+import org.springframework.security.web.session.HttpSessionEventPublisher;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 @Configuration
 public class SecurityConfiguration {
@@ -15,7 +20,22 @@ public class SecurityConfiguration {
 		http
 				.authorizeHttpRequests(authorize -> authorize
 						.requestMatchers("/login", "/css/**", "/js/**", "/images/**", "/favicon.ico").permitAll()
+						.requestMatchers("/account/password").authenticated()
+						.requestMatchers("/admin/users", "/admin/users/**").hasAuthority(SecurityAuthorities.USER_MANAGE)
 						.requestMatchers("/admin/**").hasRole("ADMIN")
+						.requestMatchers(HttpMethod.GET, "/family/tasks", "/family/tasks/**")
+								.hasAuthority(SecurityAuthorities.BOARD_READ)
+						.requestMatchers(HttpMethod.HEAD, "/family/tasks", "/family/tasks/**")
+								.hasAuthority(SecurityAuthorities.BOARD_READ)
+						.requestMatchers(HttpMethod.POST, "/family/tasks", "/family/tasks/**")
+								.hasAuthority(SecurityAuthorities.BOARD_WRITE)
+						.requestMatchers(HttpMethod.PUT, "/family/tasks", "/family/tasks/**")
+								.hasAuthority(SecurityAuthorities.BOARD_WRITE)
+						.requestMatchers(HttpMethod.PATCH, "/family/tasks", "/family/tasks/**")
+								.hasAuthority(SecurityAuthorities.BOARD_WRITE)
+						.requestMatchers(HttpMethod.DELETE, "/family/tasks", "/family/tasks/**")
+								.hasAuthority(SecurityAuthorities.BOARD_WRITE)
+						.requestMatchers("/family/tasks", "/family/tasks/**").denyAll()
 						.anyRequest().authenticated())
 				.formLogin(form -> form
 						.loginPage("/login")
@@ -23,8 +43,23 @@ public class SecurityConfiguration {
 						.permitAll())
 				.logout(logout -> logout
 						.logoutSuccessUrl("/login?logout")
-						.permitAll());
+						.permitAll())
+				.sessionManagement(session -> session
+						.maximumSessions(-1)
+						.expiredUrl("/login?expired")
+						.sessionRegistry(sessionRegistry()))
+				.addFilterAfter(new PasswordChangeRequiredFilter(), UsernamePasswordAuthenticationFilter.class);
 		return http.build();
+	}
+
+	@Bean
+	SessionRegistry sessionRegistry() {
+		return new SessionRegistryImpl();
+	}
+
+	@Bean
+	HttpSessionEventPublisher httpSessionEventPublisher() {
+		return new HttpSessionEventPublisher();
 	}
 
 	@Bean

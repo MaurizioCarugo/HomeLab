@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="it" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Modifica account - HomeHub</title>
+</head>
+<body>
+<main>
+    <h1>Modifica account</h1>
+    <p><a th:href="@{/admin/users}">Torna agli utenti</a></p>
+
+    <p th:if="${successMessage}" th:text="${successMessage}" role="status"></p>
+    <p th:if="${errorMessage}" th:text="${errorMessage}" role="alert"></p>
+    <section th:if="${temporaryPassword}" role="status">
+        <h2>Password temporanea</h2>
+        <p>Comunicala fuori banda. L'utente dovrà cambiarla al primo accesso; questa password viene mostrata una sola volta.</p>
+        <code th:text="${temporaryPassword}"></code>
+    </section>
+
+    <p>Account: <strong th:text="${account.username}"></strong></p>
+    <p th:if="${account.mustChangePassword}">Cambio password richiesto al prossimo accesso.</p>
+
+    <form th:action="@{/admin/users/{id}(id=${account.id})}" th:object="${userForm}" method="post">
+        <label for="displayName">Nome visualizzato</label>
+        <input id="displayName" type="text" th:field="*{displayName}" required maxlength="100">
+        <p th:if="${#fields.hasErrors('displayName')}" th:errors="*{displayName}" role="alert"></p>
+
+        <label for="email">Email (facoltativa)</label>
+        <input id="email" type="email" th:field="*{email}" maxlength="190">
+        <p th:if="${#fields.hasErrors('email')}" th:errors="*{email}" role="alert"></p>
+
+        <div th:unless="${account.administrator}">
+            <label for="role">Ruolo</label>
+            <select id="role" th:field="*{role}" required>
+                <option th:each="role : ${roles}" th:value="${role}" th:text="${role}"></option>
+            </select>
+            <p th:if="${#fields.hasErrors('role')}" th:errors="*{role}" role="alert"></p>
+        </div>
+        <p th:if="${account.administrator}">Il ruolo ADMIN non è modificabile da questa schermata.</p>
+
+        <label>
+            <input type="checkbox" th:field="*{enabled}">
+            Account attivo
+        </label>
+        <p th:if="${#fields.hasErrors('enabled')}" th:errors="*{enabled}" role="alert"></p>
+
+        <button type="submit">Salva modifiche</button>
+    </form>
+
+    <form th:if="${account.username != #authentication.name}"
+          th:action="@{/admin/users/{id}/reset-password(id=${account.id})}" method="post">
+        <button type="submit">Genera password temporanea</button>
+    </form>
+</main>
+</body>
+</html>

@@ -56,6 +56,9 @@ class FlywayMySqlMigrationTests {
 				MYSQL.getJdbcUrl(),
 				"homehub_migrator",
 				MIGRATION_PASSWORD));
+		assertEquals(2, migrationJdbcTemplate.queryForObject(
+				"SELECT COUNT(*) FROM flyway_schema_history WHERE success = TRUE",
+				Integer.class));
 		assertEquals(3, migrationJdbcTemplate.queryForObject("SELECT COUNT(*) FROM roles", Integer.class));
 		assertEquals(12, migrationJdbcTemplate.queryForObject("SELECT COUNT(*) FROM permissions", Integer.class));
 		assertEquals(12, migrationJdbcTemplate.queryForObject("SELECT COUNT(*) FROM modules", Integer.class));
@@ -72,6 +75,10 @@ class FlywayMySqlMigrationTests {
 		assertEquals(1, runtimeJdbcTemplate.queryForObject(
 				"SELECT COUNT(*) FROM users WHERE username = ?",
 				Integer.class,
+				"runtime-test"));
+		assertEquals(Boolean.FALSE, runtimeJdbcTemplate.queryForObject(
+				"SELECT must_change_password FROM users WHERE username = ?",
+				Boolean.class,
 				"runtime-test"));
 		runtimeJdbcTemplate.update(
 				"UPDATE users SET display_name = ? WHERE username = ?",

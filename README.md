@@ -64,4 +64,6 @@ Questa è la struttura concreta della prima slice. Le aree `modules/`, `integrat
 
 ### Gestione utenti
 
-Un amministratore può aprire `/admin/users` per visualizzare gli account e creare utenti `MEMBER` o `GUEST`. L’amministratore imposta la password iniziale e la comunica fuori banda; l’applicazione la salva tramite l’encoder BCrypt. Non sono previste registrazione pubblica o assegnazione del ruolo `ADMIN` da questa schermata. La feature riutilizza le tabelle utenti e ruoli esistenti, quindi non richiede una nuova migrazione Flyway.
+Un amministratore con il permesso `USER_MANAGE` può aprire `/admin/users` per creare account `MEMBER` o `GUEST`, aggiornare profilo e ruolo, disattivare account e reimpostare password. Per creazione e reset l’applicazione genera una password temporanea, la mostra una sola volta nell’area admin e ne salva solo l’hash BCrypt. L’utente deve cambiarla al primo accesso; può poi cambiarla autonomamente verificando la password corrente. Una disattivazione o un reset fa scadere le sessioni già aperte.
+
+Non sono previste registrazione pubblica, cancellazione definitiva degli account o assegnazione del ruolo `ADMIN` da questa schermata. Un amministratore non può disattivare sé stesso né l’ultimo amministratore attivo. I permessi vengono caricati dalle associazioni `role_permissions`: `ADMIN` gestisce gli account e può leggere/scrivere nelle future rotte `/family/tasks`, `MEMBER` può leggere/scrivere e `GUEST` può solo leggere. Le rotte del modulo attività sono protette, ma il relativo CRUD non è ancora implementato.

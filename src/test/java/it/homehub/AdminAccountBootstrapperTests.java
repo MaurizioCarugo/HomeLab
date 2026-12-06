@@ -36,7 +36,8 @@ class AdminAccountBootstrapperTests {
 					display_name VARCHAR(100) NOT NULL,
 					password_hash VARCHAR(255) NOT NULL,
 					enabled BOOLEAN NOT NULL DEFAULT TRUE,
-					account_locked BOOLEAN NOT NULL DEFAULT FALSE
+					account_locked BOOLEAN NOT NULL DEFAULT FALSE,
+					must_change_password BOOLEAN NOT NULL DEFAULT FALSE
 				)
 				""");
 		jdbcTemplate.execute("""
@@ -64,6 +65,10 @@ class AdminAccountBootstrapperTests {
 
 		assertEquals(1, jdbcTemplate.queryForObject("SELECT COUNT(*) FROM users", Integer.class));
 		assertEquals(1, jdbcTemplate.queryForObject("SELECT COUNT(*) FROM user_roles", Integer.class));
+		assertEquals(true, jdbcTemplate.queryForObject(
+				"SELECT must_change_password FROM users WHERE username = ?",
+				Boolean.class,
+				"initial-admin"));
 		String passwordHash = jdbcTemplate.queryForObject(
 				"SELECT password_hash FROM users WHERE username = ?",
 				String.class,

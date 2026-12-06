@@ -70,8 +70,10 @@ public class AdminAccountBootstrapper implements ApplicationRunner {
 		KeyHolder keyHolder = new GeneratedKeyHolder();
 		jdbcTemplate.update(connection -> {
 			PreparedStatement statement = connection.prepareStatement("""
-					INSERT INTO users (username, display_name, password_hash, enabled, account_locked)
-					VALUES (?, ?, ?, TRUE, FALSE)
+					INSERT INTO users (
+						username, display_name, password_hash, enabled, account_locked, must_change_password
+					)
+					VALUES (?, ?, ?, TRUE, FALSE, TRUE)
 					""", Statement.RETURN_GENERATED_KEYS);
 			statement.setString(1, username);
 			statement.setString(2, username);

@@ -19,10 +19,6 @@ public class UserCreationRequest {
 	@Size(max = 190)
 	private String email;
 
-	@NotBlank
-	@Size(min = 8, max = 72)
-	private String password;
-
 	@NotNull
 	private UserRole role;
 
@@ -48,14 +44,6 @@ public class UserCreationRequest {
 
 	public void setEmail(String email) {
 		this.email = email;
-	}
-
-	public String getPassword() {
-		return password;
-	}
-
-	public void setPassword(String password) {
-		this.password = password;
 	}
 
 	public UserRole getRole() {

@@ -6,6 +6,7 @@ CREATE TABLE users (
     password_hash VARCHAR(255) NOT NULL,
     enabled BOOLEAN NOT NULL DEFAULT TRUE,
     account_locked BOOLEAN NOT NULL DEFAULT FALSE,
+    must_change_password BOOLEAN NOT NULL DEFAULT FALSE,
     preferred_timezone VARCHAR(64),
     preferred_locale VARCHAR(16),
     theme_preference VARCHAR(32),
@@ -22,6 +23,13 @@ CREATE TABLE roles (
     system_role BOOLEAN NOT NULL DEFAULT TRUE
 );
 
+CREATE TABLE permissions (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    code VARCHAR(80) NOT NULL UNIQUE,
+    module_key VARCHAR(64),
+    description VARCHAR(255)
+);
+
 CREATE TABLE user_roles (
     user_id BIGINT NOT NULL,
     role_id BIGINT NOT NULL,
@@ -30,7 +38,38 @@ CREATE TABLE user_roles (
     FOREIGN KEY (role_id) REFERENCES roles (id) ON DELETE CASCADE
 );
 
+CREATE TABLE role_permissions (
+    role_id BIGINT NOT NULL,
+    permission_id BIGINT NOT NULL,
+    PRIMARY KEY (role_id, permission_id),
+    FOREIGN KEY (role_id) REFERENCES roles (id) ON DELETE CASCADE,
+    FOREIGN KEY (permission_id) REFERENCES permissions (id) ON DELETE CASCADE
+);
+
 INSERT INTO roles (code, name) VALUES
     ('ADMIN', 'Amministratore'),
     ('MEMBER', 'Membro'),
     ('GUEST', 'Ospite');
+
+INSERT INTO permissions (code, module_key) VALUES
+    ('USER_MANAGE', 'core'),
+    ('BOARD_READ', 'family_board'),
+    ('BOARD_WRITE', 'family_board');
+
+INSERT INTO role_permissions (role_id, permission_id)
+SELECT r.id, p.id
+FROM roles r
+CROSS JOIN permissions p
+WHERE r.code = 'ADMIN';
+
+INSERT INTO role_permissions (role_id, permission_id)
+SELECT r.id, p.id
+FROM roles r
+JOIN permissions p ON p.code IN ('BOARD_READ', 'BOARD_WRITE')
+WHERE r.code = 'MEMBER';
+
+INSERT INTO role_permissions (role_id, permission_id)
+SELECT r.id, p.id
+FROM roles r
+JOIN permissions p ON p.code = 'BOARD_READ'
+WHERE r.code = 'GUEST';

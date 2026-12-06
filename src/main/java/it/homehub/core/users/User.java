@@ -41,6 +41,9 @@ public class User {
 	@Column(name = "account_locked", nullable = false)
 	private boolean accountLocked;
 
+	@Column(name = "must_change_password", nullable = false)
+	private boolean mustChangePassword;
+
 	@Column(name = "preferred_timezone", length = 64)
 	private String preferredTimezone;
 
@@ -110,11 +113,40 @@ public class User {
 		return accountLocked;
 	}
 
+	public boolean isMustChangePassword() {
+		return mustChangePassword;
+	}
+
 	public LocalDateTime getCreatedAt() {
 		return createdAt;
 	}
 
 	public Set<Role> getRoles() {
 		return roles;
+	}
+
+	public void setDisplayName(String displayName) {
+		this.displayName = displayName;
+	}
+
+	public void setEmail(String email) {
+		this.email = email;
+	}
+
+	public void setEnabled(boolean enabled) {
+		this.enabled = enabled;
+	}
+
+	public void setPasswordHash(String passwordHash) {
+		this.passwordHash = passwordHash;
+	}
+
+	public void setMustChangePassword(boolean mustChangePassword) {
+		this.mustChangePassword = mustChangePassword;
+	}
+
+	public void replaceRole(Role role) {
+		roles.clear();
+		roles.add(role);
 	}
 }
