@@ -8,7 +8,7 @@
 
 ## Local setup
 
-1. Copy `.env.example` to `.env` and replace every placeholder password, including the initial administrator password.
+1. Copy `.env.example` to `.env` and replace every placeholder password for the runtime database account, Flyway account, and initial administrator.
 2. Start the application and MySQL:
    ```powershell
    docker compose up --build
@@ -19,7 +19,15 @@
    .\mvnw.cmd test
    ```
 
-The web/security tests use an isolated in-memory H2 database. A Testcontainers test also runs the Flyway migration against MySQL 8.4 and requires Docker. Docker Compose uses MySQL and applies migrations from `src/main/resources/db/migration`.
+The web/security tests use an isolated in-memory H2 database. A Testcontainers test runs the Flyway migration against MySQL 8.4 and checks database account privileges; it requires Docker.
+
+### MySQL account privileges
+
+The application connects as `MYSQL_USER` / `MYSQL_PASSWORD`, which has only `SELECT`, `INSERT`, `UPDATE`, and `DELETE`. Flyway uses the separate `HOMEHUB_MIGRATION_USER` / `HOMEHUB_MIGRATION_PASSWORD` account with the DDL privileges required for schema migrations.
+
+For a **new, empty** MySQL volume, Compose runs `docker/mysql/01-provision-users.sh` during MySQL initialization to restrict the runtime account and provision the migration account. MySQL initialization scripts run only once, when the data directory is empty.
+
+For an **existing** volume, preserve its data: do not run `docker compose down -v`. Add the migration account values to `.env`, stop the app, then apply the statements in [init-mysql.sql](./init-mysql.sql) as a MySQL administrator after replacing its password placeholders with the matching `.env` values. If you customized account names, adjust those identifiers too; escape quotes and backslashes as noted in the SQL file. The SQL grants Flyway its migration permissions and removes excess privileges from the runtime account without changing application data. Restart with `docker compose up -d` after the SQL succeeds.
 
 ---
 

@@ -19,6 +19,8 @@ spring:
     enabled: true
     locations: classpath:db/migration
     baseline-on-migrate: true
+    user: ${SPRING_FLYWAY_USER:homehub_migrator}
+    password: ${SPRING_FLYWAY_PASSWORD:}
 
 homehub:
   bootstrap-admin:

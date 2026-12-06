@@ -10,6 +10,8 @@ services:
       SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/${MYSQL_DATABASE}?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC&characterEncoding=utf8
       SPRING_DATASOURCE_USERNAME: ${MYSQL_USER}
       SPRING_DATASOURCE_PASSWORD: ${MYSQL_PASSWORD}
+      SPRING_FLYWAY_USER: ${HOMEHUB_MIGRATION_USER}
+      SPRING_FLYWAY_PASSWORD: ${HOMEHUB_MIGRATION_PASSWORD}
       HOMEHUB_BOOTSTRAP_ADMIN_USERNAME: ${HOMEHUB_BOOTSTRAP_ADMIN_USERNAME:-}
       HOMEHUB_BOOTSTRAP_ADMIN_PASSWORD: ${HOMEHUB_BOOTSTRAP_ADMIN_PASSWORD:-}
       TZ: UTC
@@ -28,6 +30,8 @@ services:
       MYSQL_DATABASE: ${MYSQL_DATABASE}
       MYSQL_USER: ${MYSQL_USER}
       MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      HOMEHUB_MIGRATION_USER: ${HOMEHUB_MIGRATION_USER}
+      HOMEHUB_MIGRATION_PASSWORD: ${HOMEHUB_MIGRATION_PASSWORD}
       TZ: UTC
     command:
       - --character-set-server=utf8mb4
@@ -37,6 +41,7 @@ services:
       - "3307:3306"
     volumes:
       - homehub_mysql_data:/var/lib/mysql
+      - ./docker/mysql/01-provision-users.sh:/docker-entrypoint-initdb.d/01-provision-users.sh:ro
     healthcheck:
       test: ["CMD-SHELL", "mysqladmin ping -h localhost -u root -p$${MYSQL_ROOT_PASSWORD}"]
       interval: 10s
