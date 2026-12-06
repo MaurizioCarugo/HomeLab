@@ -1,0 +1,50 @@
+# HomeHub
+
+**HomeHub** is a self-hosted, modular, and customizable platform designed as a **Family Hub** for a single family or household. It brings together native everyday tools, a composable personal dashboard, household management, homelab monitoring, and integrations with specialized external services—without trying to replace mature software built for those specific roles[cite: 1].
+
+> **Project status:** Active early development — **Phase 0 (Foundations)** with a Spring Boot modular monolith, MySQL 8.x, Flyway migrations, and Docker Compose[cite: 1].
+
+---
+
+## Local setup
+
+1. Copy `.env.example` to `.env` and replace every placeholder password.
+2. Start the application and MySQL:
+   ```powershell
+   docker compose up --build
+   ```
+3. Open `http://localhost:8080`.
+4. Run the test suite without a local database:
+   ```powershell
+   .\mvnw.cmd test
+   ```
+
+The test profile uses an isolated in-memory H2 database. Docker Compose uses MySQL and applies migrations from `src/main/resources/db/migration`.
+
+---
+
+## Core Principles
+
+* **Standalone capability without isolation:** HomeHub works without external integrations; optional services enrich the experience but are never required to run the Core.
+* **Don't reinvent mature tools:** simple, cross-cutting household features are built natively, while cloud storage, media streaming, photo libraries, smart home automation, and video surveillance remain delegated to dedicated tools.
+* **Configurable per installation and per user:** each household can enable only what it needs, while each user has personal preferences, visibility rules (`SHARED` / `PRIVATE`), and their own personal dashboard.
+* **Modular monolith & vertical slices:** a single Spring Boot application organized around clear module boundaries and delivered in working vertical increments.
+* **Security by default:** least privilege, secrets outside source control, controlled API access, and versioned database migrations.
+
+---
+
+## Architecture & Tech Stack
+
+* **Backend:** Java, Spring Boot, Spring Security, Spring Data JPA / Hibernate
+* **Database & Migrations:** MySQL 8.x, Flyway (`src/main/resources/db/migration`)
+* **Frontend:** Thymeleaf, JavaScript, CSS (responsive UI for desktop, tablet, and mobile)
+* **Infrastructure & Deployment:** Docker and Docker Compose
+
+### Logical Code Structure
+
+```text
+src/main/java/it/homehub/
+├── core/            # security, users, permissions, settings, moduleregistry, dashboard, widgets, notifications
+├── modules/         # family (board, tasks, shopping), household (vehicles, maintenance), homelab
+├── integrations/    # nextcloud, jellyfin, navidrome, immich, homeassistant, motioneye, proxmox
+└── shared/
