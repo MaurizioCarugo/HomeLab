@@ -44,6 +44,7 @@ For an **existing** volume, preserve its data: do not run `docker compose down -
 ## Architecture & Tech Stack
 
 The agreed first-release scope is documented in [docs/MVP_SCOPE.md](./docs/MVP_SCOPE.md).
+The initial Family Board behavior and routes are specified in [docs/FAMILY_BOARD_FLOW.md](./docs/FAMILY_BOARD_FLOW.md).
 
 * **Backend:** Java, Spring Boot, Spring Security, Spring Data JPA / Hibernate
 * **Database & Migrations:** MySQL 8.x, Flyway (`src/main/resources/db/migration`)

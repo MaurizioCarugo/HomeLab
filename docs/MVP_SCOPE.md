@@ -22,7 +22,7 @@ Consegnare un HomeHub utilizzabile da una famiglia per autenticarsi, consultare 
 ### Family Board condivisa
 
 - Note visibili agli utenti autorizzati dell'installazione e possibilita di evidenziare quelle importanti.
-- Attivita condivise con titolo, descrizione facoltativa, stato, priorita, assegnatario facoltativo e scadenza facoltativa.
+- Attivita condivise con titolo, descrizione facoltativa, stato, assegnatario facoltativo e scadenza facoltativa.
 - Creazione, modifica e completamento delle attivita secondo il ruolo.
 - Nessuna separazione tra contenuti personali e condivisi nel primo MVP: i contenuti del Family Board sono condivisi.
 
@@ -48,11 +48,11 @@ Gia implementati: bootstrap dell'amministratore, login, gestione account e ruoli
 
 Ancora da verificare o completare per il perimetro concordato: note condivise/evidenziate; test end-to-end del flusso MVP completo e allineamento della documentazione ai criteri sopra.
 
-## Decisioni da fissare nei contratti prima di estendere il flusso
+## Contratti di dettaglio
 
-- Campi definitivi e comportamento di archiviazione/cancellazione delle note.
-- Stati e priorita disponibili per le attivita e limiti di modifica dopo il completamento.
-- Aspetto e navigazione finali della Home e del Family Board.
-- Comportamento atteso per errori di validazione e stati senza contenuti.
+- Il flusso, i ruoli, le rotte e il ciclo di vita delle note sono definiti in [FAMILY_BOARD_FLOW.md](./FAMILY_BOARD_FLOW.md).
+- Le attivita mantengono gli stati attuali `OPEN` e `COMPLETED`; la priorita e rinviata.
+- Gli aspetti visuali e responsive restano da definire nei wireframe.
+- Errori di validazione e stati senza contenuti devono essere mostrati in modo esplicito, preservando i valori inseriti nei form.
 
 Le ricorrenze sono gia implementate: mantenerle funzionanti, ma non ampliare ulteriormente questa capacita finche non sono consolidati i flussi base.
