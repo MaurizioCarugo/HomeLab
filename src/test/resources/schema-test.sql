@@ -54,7 +54,9 @@ INSERT INTO roles (code, name) VALUES
 INSERT INTO permissions (code, module_key) VALUES
     ('USER_MANAGE', 'core'),
     ('BOARD_READ', 'family_board'),
-    ('BOARD_WRITE', 'family_board');
+    ('BOARD_WRITE', 'family_board'),
+    ('SHOPPING_READ', 'shopping_list'),
+    ('SHOPPING_WRITE', 'shopping_list');
 
 INSERT INTO role_permissions (role_id, permission_id)
 SELECT r.id, p.id
@@ -71,7 +73,13 @@ WHERE r.code = 'MEMBER';
 INSERT INTO role_permissions (role_id, permission_id)
 SELECT r.id, p.id
 FROM roles r
-JOIN permissions p ON p.code = 'BOARD_READ'
+JOIN permissions p ON p.code IN ('SHOPPING_READ', 'SHOPPING_WRITE')
+WHERE r.code = 'MEMBER';
+
+INSERT INTO role_permissions (role_id, permission_id)
+SELECT r.id, p.id
+FROM roles r
+JOIN permissions p ON p.code IN ('BOARD_READ', 'SHOPPING_READ')
 WHERE r.code = 'GUEST';
 
 CREATE TABLE family_task_series (
@@ -109,4 +117,12 @@ CREATE TABLE family_board_notes (
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (created_by_id) REFERENCES users (id) ON DELETE SET NULL
+);
+
+CREATE TABLE shopping_list_items (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(160) NOT NULL,
+    purchased BOOLEAN NOT NULL DEFAULT FALSE,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );

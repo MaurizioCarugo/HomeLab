@@ -2,7 +2,7 @@
 
 **HomeHub** is a self-hosted, modular, and customizable platform designed as a **Family Hub** for a single family or household. It brings together native everyday tools, a composable personal dashboard, household management, homelab monitoring, and integrations with specialized external services—without trying to replace mature software built for those specific roles[cite: 1].
 
-> **Project status:** Active early development — Spring Boot modular monolith with account management, shared Family Board notes and tasks, MySQL 8.x, Flyway migrations, and Docker Compose[cite: 1].
+> **Project status:** Active early development — Spring Boot modular monolith with account management, a shared Family Board (notes and tasks), and a shared shopping list; MySQL 8.x, Flyway migrations, and Docker Compose.
 
 ---
 
@@ -45,6 +45,7 @@ For an **existing** volume, preserve its data: do not run `docker compose down -
 
 The agreed first-release scope is documented in [docs/MVP_SCOPE.md](./docs/MVP_SCOPE.md).
 The initial Family Board behavior and routes are specified in [docs/FAMILY_BOARD_FLOW.md](./docs/FAMILY_BOARD_FLOW.md).
+The shared shopping-list behavior and routes are specified in [docs/SHOPPING_LIST_FLOW.md](./docs/SHOPPING_LIST_FLOW.md).
 The responsive static layout draft is available in [docs/wireframes/family-board.html](./docs/wireframes/family-board.html).
 
 * **Backend:** Java, Spring Boot, Spring Security, Spring Data JPA / Hibernate
@@ -63,6 +64,7 @@ src/main/java/it/homehub/
 ├── modules/
 │   └── family/
 │       ├── board/   # note condivise, archivio e pagina Family Board
+│       ├── shopping/ # lista della spesa condivisa
 │       └── tasks/   # attività condivise, persistenza e flussi del modulo
 └── web/             # pagine e controller trasversali
 
@@ -83,3 +85,7 @@ La bacheca condivisa è disponibile in `/family/tasks`. Gli account `MEMBER` e `
 Sono supportate ricorrenze giornaliere, settimanali e mensili. Le attività ricorrenti richiedono una scadenza e, al completamento, conservano l'occorrenza nello storico e creano la successiva. Le ricorrenze mensili mantengono il giorno originario anche dopo un mese più corto. Le attività completate non si riaprono e non si eliminano; per interrompere una serie si modifica la ricorrenza dell'attività aperta.
 
 La Home mostra il conteggio globale delle attività aperte e fino a cinque scadenze nei prossimi sette giorni, incluse quelle già scadute. Le attività aperte senza scadenza sono incluse nel conteggio ma non nell'elenco delle scadenze.
+
+### Lista della spesa condivisa
+
+La lista unica per l'installazione è disponibile in `/family/shopping-list`. `ADMIN` e `MEMBER` possono aggiungere, rinominare, contrassegnare come acquistati/non acquistati e rimuovere i prodotti; `GUEST` ha accesso in sola lettura. Le voci acquistate restano visibili fino alla rimozione manuale. I nomi sono obbligatori e limitati a 160 caratteri; i duplicati sono ammessi.

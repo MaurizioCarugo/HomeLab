@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="it" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Modifica prodotto - HomeHub</title>
+    <link rel="stylesheet" th:href="@{/css/family-board.css}">
+</head>
+<body>
+<a class="skip-link" href="#main-content">Vai al contenuto</a>
+
+<header class="topbar">
+    <a class="brand" th:href="@{/}" aria-label="HomeHub, pagina iniziale">
+        <span class="brand-mark" aria-hidden="true">H</span>
+        <span>HomeHub</span>
+    </a>
+    <nav class="primary-nav" aria-label="Navigazione principale">
+        <a th:href="@{/}">Home</a>
+        <a th:href="@{/family/board}">Family Board</a>
+        <a class="active" th:href="@{/family/shopping-list}" aria-current="page">Lista spesa</a>
+    </nav>
+    <div class="user-menu"><span class="user-name" th:text="${#authentication.name}">utente</span></div>
+</header>
+
+<main id="main-content" class="page-shell">
+    <div class="breadcrumb">
+        <a th:href="@{/}">Home</a><span aria-hidden="true">/</span>
+        <a th:href="@{/family/shopping-list}">Lista della spesa</a><span aria-hidden="true">/</span>
+        <span>Modifica prodotto</span>
+    </div>
+
+    <section class="page-heading form-heading">
+        <div>
+            <p class="eyebrow">FAMILY MANAGEMENT</p>
+            <h1>Modifica prodotto</h1>
+            <p class="intro">Aggiorna il nome della voce condivisa.</p>
+        </div>
+    </section>
+
+    <section class="panel form-panel" aria-label="Modifica prodotto">
+        <form th:action="@{/family/shopping-list/items/{id}(id=${itemId})}"
+              th:object="${itemForm}" method="post" class="note-form">
+            <div class="form-errors" th:if="${#fields.hasGlobalErrors()}" role="alert">
+                <p th:each="error : ${#fields.globalErrors()}" th:text="${error}"></p>
+            </div>
+            <div class="form-field">
+                <label for="name">Nome prodotto</label>
+                <input id="name" type="text" th:field="*{name}" maxlength="160" required autofocus>
+                <p class="field-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}" role="alert"></p>
+            </div>
+            <div class="form-actions">
+                <a class="button button-secondary" th:href="@{/family/shopping-list}">Annulla</a>
+                <button class="button button-primary" type="submit">Salva</button>
+            </div>
+        </form>
+    </section>
+</main>
+</body>
+</html>

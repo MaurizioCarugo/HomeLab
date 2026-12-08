@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="it" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Lista della spesa - HomeHub</title>
+    <link rel="stylesheet" th:href="@{/css/family-board.css}">
+</head>
+<body>
+<a class="skip-link" href="#main-content">Vai al contenuto</a>
+
+<header class="topbar">
+    <a class="brand" th:href="@{/}" aria-label="HomeHub, pagina iniziale">
+        <span class="brand-mark" aria-hidden="true">H</span>
+        <span>HomeHub</span>
+    </a>
+    <nav class="primary-nav" aria-label="Navigazione principale">
+        <a th:href="@{/}">Home</a>
+        <a th:href="@{/family/board}">Family Board</a>
+        <a class="active" th:href="@{/family/shopping-list}" aria-current="page">Lista spesa</a>
+    </nav>
+    <div class="user-menu">
+        <span class="user-avatar" aria-hidden="true"
+              th:text="${#strings.substring(#authentication.name, 0, 1).toUpperCase()}">U</span>
+        <span class="user-name" th:text="${#authentication.name}">utente</span>
+    </div>
+</header>
+
+<main id="main-content" class="page-shell">
+    <div class="breadcrumb">
+        <a th:href="@{/}">Home</a><span aria-hidden="true">/</span>
+        <a th:href="@{/family/board}">Family Board</a><span aria-hidden="true">/</span>
+        <span>Lista della spesa</span>
+    </div>
+
+    <section class="page-heading shopping-heading">
+        <div>
+            <p class="eyebrow">FAMILY MANAGEMENT</p>
+            <h1>Lista della spesa</h1>
+            <p class="intro">Una lista condivisa, sempre aggiornata per tutti.</p>
+        </div>
+    </section>
+
+    <p class="message success-message" th:if="${successMessage}" th:text="${successMessage}" role="status"></p>
+    <p class="message error-message" th:if="${errorMessage}" th:text="${errorMessage}" role="alert"></p>
+    <p class="readonly-banner page-notice" th:unless="${canWrite}" role="status">
+        <strong>Accesso in sola lettura</strong>
+        <span>Puoi consultare la lista, ma non modificarla.</span>
+    </p>
+
+    <section class="panel shopping-panel" aria-labelledby="shopping-title">
+        <div class="panel-heading">
+            <div>
+                <div class="title-with-count">
+                    <h2 id="shopping-title">Da acquistare</h2>
+                    <span class="count-badge count-sage" th:text="${toBuyCount}">0</span>
+                </div>
+                <p>Le voci acquistate restano qui fino alla rimozione manuale.</p>
+            </div>
+            <a class="text-link" th:href="@{/family/board}">Family Board <span aria-hidden="true">→</span></a>
+        </div>
+
+        <form class="shopping-add-form" th:if="${canWrite}"
+              th:action="@{/family/shopping-list/items}" th:object="${itemForm}" method="post">
+            <div class="shopping-add-field">
+                <label for="item-name">Aggiungi un prodotto</label>
+                <input id="item-name" type="text" th:field="*{name}"
+                       maxlength="160" placeholder="Es. latte" required>
+                <p class="field-error" th:if="${#fields.hasErrors('name')}"
+                   th:errors="*{name}" role="alert"></p>
+            </div>
+            <button type="submit" class="button button-primary">Aggiungi</button>
+        </form>
+
+        <p class="empty-state shopping-empty" th:if="${#lists.isEmpty(itemsToBuy) and #lists.isEmpty(purchasedItems)}">
+            La lista è vuota. Aggiungi il primo prodotto quando ti serve.
+        </p>
+        <p class="empty-state shopping-empty" th:if="${#lists.isEmpty(itemsToBuy) and !#lists.isEmpty(purchasedItems)}">
+            Tutto acquistato. Puoi rimuovere i prodotti quando vuoi.
+        </p>
+
+        <ul class="shopping-items" th:if="${!#lists.isEmpty(itemsToBuy)}">
+            <li class="shopping-item" th:each="item : ${itemsToBuy}">
+                <form th:if="${canWrite}"
+                      th:action="@{/family/shopping-list/items/{id}/toggle(id=${item.id})}" method="post">
+                    <button class="shopping-toggle" type="submit"
+                            th:aria-label="|Segna ${item.name} come acquistato|"></button>
+                </form>
+                <span class="shopping-toggle shopping-toggle-readonly" th:unless="${canWrite}" aria-hidden="true"></span>
+                <span class="shopping-item-name" th:text="${item.name}">Prodotto</span>
+                <div class="shopping-item-actions" th:if="${canWrite}">
+                    <a class="task-edit-link" th:href="@{/family/shopping-list/items/{id}/edit(id=${item.id})}">Modifica</a>
+                    <form th:action="@{/family/shopping-list/items/{id}/remove(id=${item.id})}" method="post">
+                        <button class="text-button" type="submit">Rimuovi</button>
+                    </form>
+                </div>
+            </li>
+        </ul>
+
+        <section class="purchased-section" th:if="${!#lists.isEmpty(purchasedItems)}"
+                 aria-labelledby="purchased-title">
+            <div class="panel-heading purchased-heading">
+                <div class="title-with-count">
+                    <h2 id="purchased-title">Acquistati</h2>
+                    <span class="count-badge" th:text="${#lists.size(purchasedItems)}">0</span>
+                </div>
+            </div>
+            <ul class="shopping-items purchased-items">
+                <li class="shopping-item purchased-item" th:each="item : ${purchasedItems}">
+                    <form th:if="${canWrite}"
+                          th:action="@{/family/shopping-list/items/{id}/toggle(id=${item.id})}" method="post">
+                        <button class="shopping-toggle shopping-toggle-checked" type="submit"
+                                th:aria-label="|Segna ${item.name} come da acquistare|">✓</button>
+                    </form>
+                    <span class="shopping-toggle shopping-toggle-checked shopping-toggle-readonly"
+                          th:unless="${canWrite}" aria-hidden="true">✓</span>
+                    <span class="shopping-item-name" th:text="${item.name}">Prodotto</span>
+                    <div class="shopping-item-actions" th:if="${canWrite}">
+                        <a class="task-edit-link" th:href="@{/family/shopping-list/items/{id}/edit(id=${item.id})}">Modifica</a>
+                        <form th:action="@{/family/shopping-list/items/{id}/remove(id=${item.id})}" method="post">
+                            <button class="text-button" type="submit">Rimuovi</button>
+                        </form>
+                    </div>
+                </li>
+            </ul>
+        </section>
+    </section>
+</main>
+</body>
+</html>

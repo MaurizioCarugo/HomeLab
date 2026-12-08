@@ -60,7 +60,7 @@ class FlywayMySqlMigrationTests {
 				MYSQL.getJdbcUrl(),
 				"homehub_migrator",
 				MIGRATION_PASSWORD));
-		assertEquals(4, migrationJdbcTemplate.queryForObject(
+		assertEquals(5, migrationJdbcTemplate.queryForObject(
 				"SELECT COUNT(*) FROM flyway_schema_history WHERE success = TRUE",
 				Integer.class));
 		assertEquals(0, migrationJdbcTemplate.queryForObject(
@@ -68,6 +68,9 @@ class FlywayMySqlMigrationTests {
 				Integer.class));
 		assertEquals(0, migrationJdbcTemplate.queryForObject(
 				"SELECT COUNT(*) FROM family_task_occurrences",
+				Integer.class));
+		assertEquals(0, migrationJdbcTemplate.queryForObject(
+				"SELECT COUNT(*) FROM shopping_list_items",
 				Integer.class));
 		assertEquals(3, migrationJdbcTemplate.queryForObject("SELECT COUNT(*) FROM roles", Integer.class));
 		assertEquals(12, migrationJdbcTemplate.queryForObject("SELECT COUNT(*) FROM permissions", Integer.class));
