@@ -98,3 +98,15 @@ CREATE TABLE family_task_occurrences (
     FOREIGN KEY (series_id) REFERENCES family_task_series (id) ON DELETE RESTRICT,
     FOREIGN KEY (assigned_user_id) REFERENCES users (id) ON DELETE SET NULL
 );
+
+CREATE TABLE family_board_notes (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    title VARCHAR(160) NOT NULL,
+    content VARCHAR(5000),
+    highlighted BOOLEAN NOT NULL DEFAULT FALSE,
+    archived BOOLEAN NOT NULL DEFAULT FALSE,
+    created_by_id BIGINT,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (created_by_id) REFERENCES users (id) ON DELETE SET NULL
+);

@@ -96,7 +96,7 @@ class HomeTaskSummaryTests {
 		assertEquals(5, summary.dueTasks().size());
 		assertEquals(orderedTitles, summary.dueTasks().stream().map(task -> task.title()).toList());
 		assertTrue(html.contains("Attività aperte:"));
-		assertTrue(html.contains("Vedi tutte le attività"));
+		assertTrue(html.contains("Apri il Family Board"));
 		assertFalse(html.contains(noDueDateTitle));
 		assertFalse(html.contains(outsideWindowTitle));
 		assertFalse(html.contains(prefix + "-completed"));

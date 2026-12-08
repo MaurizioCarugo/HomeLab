@@ -89,6 +89,6 @@ La Home rimane distinta dalla pagina Family Board e mantiene il riepilogo esiste
 
 ## Wireframe e comportamento responsive
 
-La prima bozza statica e disponibile in [wireframes/family-board.html](./wireframes/family-board.html), con i relativi stili in `wireframes/family-board.css`. Mostra la composizione desktop e mobile, oltre alle varianti vuota, sola lettura e archivio. Il mockup serve a validare struttura e gerarchia visiva; non e ancora il template applicativo.
+La bozza statica e disponibile in [wireframes/family-board.html](./wireframes/family-board.html), con gli stili condivisi in [family-board.css](../src/main/resources/static/css/family-board.css). Mostra la composizione desktop e mobile, oltre alle varianti vuota, sola lettura e archivio. La pagina applicativa e [board.html](../src/main/resources/templates/family/board.html), con form e archivio note nelle viste adiacenti.
 
 Da confermare durante la revisione visuale: forma definitiva dell'evidenza, densita delle liste, icone e presentazione del riepilogo task.

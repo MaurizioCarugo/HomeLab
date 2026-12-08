@@ -8,7 +8,7 @@
 <body>
 <main>
     <h1>Attività di famiglia</h1>
-    <p><a th:href="@{/}">Home</a></p>
+    <p><a th:href="@{/family/board}">Torna al Family Board</a> · <a th:href="@{/}">Home</a></p>
 
     <p th:if="${successMessage}" th:text="${successMessage}" role="status"></p>
     <p th:if="${errorMessage}" th:text="${errorMessage}" role="alert"></p>

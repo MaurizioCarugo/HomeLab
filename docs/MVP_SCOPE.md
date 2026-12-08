@@ -44,9 +44,9 @@ Consegnare un HomeHub utilizzabile da una famiglia per autenticarsi, consultare 
 
 ## Stato rilevato nel repository
 
-Gia implementati: bootstrap dell'amministratore, login, gestione account e ruoli, home con riepilogo delle attivita e flussi di creazione/modifica/completamento delle attivita. Sono presenti anche funzioni aggiuntive, tra cui accesso Guest in sola lettura e ricorrenze.
+Gia implementati: bootstrap dell'amministratore, login, gestione account e ruoli, home con riepilogo delle attivita, pagina Family Board, note condivise con evidenziazione e archiviazione reversibile, e flussi di creazione/modifica/completamento delle attivita. Sono presenti anche funzioni aggiuntive, tra cui accesso Guest in sola lettura e ricorrenze.
 
-Ancora da verificare o completare per il perimetro concordato: note condivise/evidenziate; test end-to-end del flusso MVP completo e allineamento della documentazione ai criteri sopra.
+La suite automatizzata verifica migrazioni MySQL, autenticazione, autorizzazioni e ciclo di vita delle note. Restano da validare con gli utenti la resa visuale definitiva e l'esperienza su un'installazione Docker Compose con i propri dati.
 
 ## Contratti di dettaglio
 

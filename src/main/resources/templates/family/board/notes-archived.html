@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="it" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Archivio note - HomeHub</title>
+    <link rel="stylesheet" th:href="@{/css/family-board.css}">
+</head>
+<body>
+<a class="skip-link" href="#main-content">Vai al contenuto</a>
+
+<header class="topbar">
+    <a class="brand" th:href="@{/}" aria-label="HomeHub, pagina iniziale">
+        <span class="brand-mark" aria-hidden="true">H</span>
+        <span>HomeHub</span>
+    </a>
+    <nav class="primary-nav" aria-label="Navigazione principale">
+        <a th:href="@{/}">Home</a>
+        <a class="active" th:href="@{/family/board}" aria-current="page">Family Board</a>
+    </nav>
+    <div class="user-menu"><span class="user-name" th:text="${#authentication.name}">utente</span></div>
+</header>
+
+<main id="main-content" class="page-shell">
+    <div class="breadcrumb">
+        <a th:href="@{/}">Home</a><span aria-hidden="true">/</span>
+        <a th:href="@{/family/board}">Family Board</a><span aria-hidden="true">/</span>
+        <span>Archivio</span>
+    </div>
+
+    <section class="page-heading">
+        <div>
+            <p class="eyebrow">FAMILY BOARD</p>
+            <h1>Archivio note</h1>
+            <p class="intro">Le note archiviate possono essere ripristinate in qualsiasi momento.</p>
+        </div>
+        <a class="button button-secondary" th:href="@{/family/board}">Torna alla bacheca</a>
+    </section>
+
+    <p class="message success-message" th:if="${successMessage}" th:text="${successMessage}" role="status"></p>
+    <p class="message error-message" th:if="${errorMessage}" th:text="${errorMessage}" role="alert"></p>
+    <p class="readonly-banner page-notice" th:unless="${canWrite}" role="status">
+        <strong>Accesso in sola lettura</strong>
+        <span>Puoi consultare l'archivio, ma non ripristinare le note.</span>
+    </p>
+
+    <section class="panel archive-panel" aria-label="Note archiviate">
+        <p class="empty-state" th:if="${#lists.isEmpty(notes)}">Non ci sono note archiviate.</p>
+        <article class="archive-row archive-note" th:each="note : ${notes}">
+            <div class="archive-note-copy">
+                <strong th:text="${note.title}">Titolo nota</strong>
+                <span>
+                    Archiviata · modificata
+                    <time th:datetime="${note.updatedAt}"
+                          th:text="${#temporals.format(note.updatedAt, 'dd/MM/yyyy')}">data</time>
+                </span>
+                <p th:if="${note.content}" th:text="${note.content}"></p>
+            </div>
+            <div class="archive-actions">
+                <a class="text-link" th:if="${canWrite}"
+                   th:href="@{/family/board/notes/{id}/edit(id=${note.id})}">Modifica</a>
+                <form th:if="${canWrite}"
+                      th:action="@{/family/board/notes/{id}/restore(id=${note.id})}" method="post">
+                    <button class="button button-secondary" type="submit">Ripristina</button>
+                </form>
+            </div>
+        </article>
+    </section>
+</main>
+</body>
+</html>

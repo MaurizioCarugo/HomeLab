@@ -21,7 +21,7 @@
                                th:text="${#temporals.format(task.dueDate, 'dd/MM/yyyy')}"></time></span>
             </li>
         </ul>
-        <p><a th:href="@{/family/tasks}">Vedi tutte le attività</a></p>
+        <p><a th:href="@{/family/board}">Apri il Family Board</a></p>
     </section>
     <form th:action="@{/logout}" method="post">
         <button type="submit">Esci</button>

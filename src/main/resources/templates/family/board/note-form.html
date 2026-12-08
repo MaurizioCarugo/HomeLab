@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="it" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${noteId == null ? 'Nuova nota' : 'Modifica nota'} + ' - HomeHub'">Nota - HomeHub</title>
+    <link rel="stylesheet" th:href="@{/css/family-board.css}">
+</head>
+<body>
+<a class="skip-link" href="#main-content">Vai al contenuto</a>
+
+<header class="topbar">
+    <a class="brand" th:href="@{/}" aria-label="HomeHub, pagina iniziale">
+        <span class="brand-mark" aria-hidden="true">H</span>
+        <span>HomeHub</span>
+    </a>
+    <nav class="primary-nav" aria-label="Navigazione principale">
+        <a th:href="@{/}">Home</a>
+        <a class="active" th:href="@{/family/board}" aria-current="page">Family Board</a>
+    </nav>
+    <div class="user-menu"><span class="user-name" th:text="${#authentication.name}">utente</span></div>
+</header>
+
+<main id="main-content" class="page-shell">
+    <div class="breadcrumb">
+        <a th:href="@{/}">Home</a><span aria-hidden="true">/</span>
+        <a th:href="@{/family/board}">Family Board</a><span aria-hidden="true">/</span>
+        <span th:text="${noteId == null ? 'Nuova nota' : 'Modifica nota'}">Nota</span>
+    </div>
+
+    <section class="page-heading form-heading">
+        <div>
+            <p class="eyebrow">FAMILY BOARD</p>
+            <h1 th:text="${noteId == null ? 'Nuova nota' : 'Modifica nota'}">Nuova nota</h1>
+            <p class="intro">Condividi un promemoria con la famiglia.</p>
+        </div>
+    </section>
+
+    <section class="panel form-panel" aria-label="Dettagli della nota">
+        <form th:action="${noteId == null} ? @{/family/board/notes} : @{/family/board/notes/{id}(id=${noteId})}"
+              th:object="${noteForm}" method="post" class="note-form">
+            <div class="form-errors" th:if="${#fields.hasGlobalErrors()}" role="alert">
+                <p th:each="error : ${#fields.globalErrors()}" th:text="${error}"></p>
+            </div>
+
+            <div class="form-field">
+                <label for="title">Titolo</label>
+                <input id="title" type="text" th:field="*{title}" maxlength="160" required autofocus>
+                <p class="field-error" th:if="${#fields.hasErrors('title')}" th:errors="*{title}" role="alert"></p>
+            </div>
+
+            <div class="form-field">
+                <label for="content">Contenuto <span>(facoltativo)</span></label>
+                <textarea id="content" th:field="*{content}" rows="6" maxlength="5000"></textarea>
+                <p class="field-error" th:if="${#fields.hasErrors('content')}" th:errors="*{content}" role="alert"></p>
+            </div>
+
+            <label class="checkbox-field" for="highlighted">
+                <input id="highlighted" type="checkbox" th:field="*{highlighted}">
+                <span><strong>Metti in evidenza</strong><small>La nota apparirà prima delle altre nella bacheca.</small></span>
+            </label>
+
+            <div class="form-actions">
+                <a class="button button-secondary" th:href="@{/family/board}">Annulla</a>
+                <button class="button button-primary" type="submit">Salva nota</button>
+            </div>
+        </form>
+    </section>
+</main>
+</body>
+</html>

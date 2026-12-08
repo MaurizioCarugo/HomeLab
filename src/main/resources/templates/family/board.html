@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="it" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Family Board - HomeHub</title>
+    <link rel="stylesheet" th:href="@{/css/family-board.css}">
+</head>
+<body>
+<a class="skip-link" href="#main-content">Vai al contenuto</a>
+
+<header class="topbar">
+    <a class="brand" th:href="@{/}" aria-label="HomeHub, pagina iniziale">
+        <span class="brand-mark" aria-hidden="true">H</span>
+        <span>HomeHub</span>
+    </a>
+    <nav class="primary-nav" aria-label="Navigazione principale">
+        <a th:href="@{/}">Home</a>
+        <a class="active" th:href="@{/family/board}" aria-current="page">Family Board</a>
+    </nav>
+    <div class="user-menu">
+        <span class="user-avatar" aria-hidden="true"
+              th:text="${#strings.substring(#authentication.name, 0, 1).toUpperCase()}">U</span>
+        <span class="user-name" th:text="${#authentication.name}">utente</span>
+    </div>
+</header>
+
+<main id="main-content" class="page-shell">
+    <div class="breadcrumb"><a th:href="@{/}">Home</a><span aria-hidden="true">/</span><span>Family Board</span></div>
+
+    <section class="page-heading" aria-labelledby="page-title">
+        <div>
+            <p class="eyebrow">LA CASA, INSIEME</p>
+            <h1 id="page-title">Family Board</h1>
+            <p class="intro">Note importanti e cose da fare, in un unico posto.</p>
+        </div>
+        <div class="heading-actions" th:if="${canWrite}">
+            <a class="button button-secondary" th:href="@{/family/tasks/new}">＋ Nuova attività</a>
+            <a class="button button-primary" th:href="@{/family/board/notes/new}">＋ Nuova nota</a>
+        </div>
+    </section>
+
+    <p class="message success-message" th:if="${successMessage}" th:text="${successMessage}" role="status"></p>
+    <p class="message error-message" th:if="${errorMessage}" th:text="${errorMessage}" role="alert"></p>
+    <p class="readonly-banner page-notice" th:unless="${canWrite}" role="status">
+        <strong>Accesso in sola lettura</strong>
+        <span>Puoi consultare i contenuti condivisi, ma non modificarli.</span>
+    </p>
+
+    <section class="summary-row" aria-label="Riepilogo">
+        <article class="summary-card">
+            <span class="summary-icon notes-icon" aria-hidden="true">N</span>
+            <div><strong th:text="${#lists.size(notes)}">0</strong><span>note attive</span></div>
+        </article>
+        <article class="summary-card">
+            <span class="summary-icon tasks-icon" aria-hidden="true">✓</span>
+            <div><strong th:text="${openTaskCount}">0</strong><span>attività aperte</span></div>
+        </article>
+        <article class="summary-card summary-highlight">
+            <span class="summary-icon due-icon" aria-hidden="true">!</span>
+            <div><strong th:text="${#lists.size(taskSummary.dueTasks)}">0</strong><span>in scadenza nei prossimi 7 giorni</span></div>
+        </article>
+    </section>
+
+    <div class="board-grid">
+        <section class="panel notes-panel" aria-labelledby="notes-title">
+            <div class="panel-heading">
+                <div>
+                    <div class="title-with-count">
+                        <h2 id="notes-title">Note di famiglia</h2>
+                        <span class="count-badge" th:text="${#lists.size(notes)}">0</span>
+                    </div>
+                    <p>Promemoria condivisi con tutti in casa</p>
+                </div>
+                <a class="text-link" th:href="@{/family/board/notes/archived}">Archivio <span aria-hidden="true">→</span></a>
+            </div>
+
+            <div class="empty-state panel-empty" th:if="${#lists.isEmpty(notes)}">
+                <span class="empty-icon" aria-hidden="true">＋</span>
+                <h3>La bacheca è pronta</h3>
+                <p>Non ci sono ancora note. Aggiungi un promemoria da condividere con la famiglia.</p>
+                <a class="button button-primary" th:if="${canWrite}" th:href="@{/family/board/notes/new}">Crea la prima nota</a>
+            </div>
+
+            <div class="note-list" th:unless="${#lists.isEmpty(notes)}">
+                <article class="note-card" th:each="note : ${notes}"
+                         th:classappend="${note.highlighted} ? ' pinned' : ''">
+                    <div class="note-meta">
+                        <span class="pin-label" th:if="${note.highlighted}"><span aria-hidden="true">◆</span> In evidenza</span>
+                        <span class="note-type" th:unless="${note.highlighted}">Nota condivisa</span>
+                        <span class="note-date">
+                            Modificata
+                            <time th:datetime="${note.updatedAt}"
+                                  th:text="${#temporals.format(note.updatedAt, 'dd/MM/yyyy')}">oggi</time>
+                        </span>
+                    </div>
+                    <h3 th:text="${note.title}">Titolo nota</h3>
+                    <p th:if="${note.content}" th:text="${note.content}"></p>
+                    <div class="note-footer">
+                        <span class="author">
+                            <span class="mini-avatar" aria-hidden="true"
+                                  th:text="${note.authorName == null or #strings.isEmpty(note.authorName) ? '?' : #strings.substring(note.authorName, 0, 1).toUpperCase()}">U</span>
+                            <span th:text="${note.authorName == null ? 'Utente non disponibile' : note.authorName}">Autore</span>
+                        </span>
+                        <div class="card-actions" th:if="${canWrite}">
+                            <a th:href="@{/family/board/notes/{id}/edit(id=${note.id})}">Modifica</a>
+                            <form th:action="@{/family/board/notes/{id}/archive(id=${note.id})}" method="post">
+                                <button type="submit" class="text-button">Archivia</button>
+                            </form>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <section class="panel tasks-panel" aria-labelledby="tasks-title">
+            <div class="panel-heading">
+                <div>
+                    <div class="title-with-count">
+                        <h2 id="tasks-title">Attività</h2>
+                        <span class="count-badge count-sage" th:text="${openTaskCount}">0</span>
+                    </div>
+                    <p>Piccoli passi per la casa</p>
+                </div>
+                <a class="text-link" th:href="@{/family/tasks}">Vedi tutte <span aria-hidden="true">→</span></a>
+            </div>
+
+            <p class="empty-state task-empty" th:if="${#lists.isEmpty(tasks)}">
+                Non ci sono ancora attività.
+                <a th:if="${canWrite}" th:href="@{/family/tasks/new}">Crea la prima</a>
+            </p>
+
+            <ul class="task-list" th:unless="${#lists.isEmpty(tasks)}">
+                <li class="task-item" th:each="task : ${tasks}">
+                    <form th:if="${canWrite and task.status.name() == 'OPEN'}"
+                          th:action="@{/family/tasks/{id}/complete(id=${task.id})}" method="post">
+                        <button type="submit" class="task-check task-complete-button"
+                                th:aria-label="|Completa: ${task.title}|"></button>
+                    </form>
+                    <span th:unless="${canWrite and task.status.name() == 'OPEN'}"
+                          class="task-check" th:classappend="${task.status.name() == 'COMPLETED'} ? ' checked' : ''"
+                          th:attr="aria-label=${task.status.name() == 'COMPLETED' ? 'Completata' : null}"
+                          th:text="${task.status.name() == 'COMPLETED' ? '✓' : ''}"></span>
+                    <div class="task-copy">
+                        <strong th:classappend="${task.status.name() == 'COMPLETED'} ? ' task-done' : ''"
+                                th:text="${task.title}">Attività</strong>
+                        <span class="task-detail">
+                            <span th:if="${task.dueDate}">
+                                <time th:datetime="${task.dueDate}"
+                                      th:text="${#temporals.format(task.dueDate, 'dd/MM/yyyy')}"></time>
+                            </span>
+                            <span th:if="${task.assigneeName}" th:text="${' · ' + task.assigneeName}"></span>
+                            <span th:if="${task.recurrenceFrequency}"
+                                  th:text="${' · ' + task.recurrenceFrequency.label}"></span>
+                            <span th:if="${!task.dueDate and !task.assigneeName and !task.recurrenceFrequency}"
+                                  th:text="${task.status.label}"></span>
+                        </span>
+                    </div>
+                    <a class="task-edit-link"
+                       th:if="${canWrite and task.status.name() == 'OPEN'}"
+                       th:href="@{/family/tasks/{id}/edit(id=${task.id})}">Modifica</a>
+                </li>
+            </ul>
+
+            <a class="panel-more" th:href="@{/family/tasks}">Apri tutte le attività <span aria-hidden="true">→</span></a>
+        </section>
+    </div>
+</main>
+</body>
+</html>

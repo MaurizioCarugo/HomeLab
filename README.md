@@ -2,7 +2,7 @@
 
 **HomeHub** is a self-hosted, modular, and customizable platform designed as a **Family Hub** for a single family or household. It brings together native everyday tools, a composable personal dashboard, household management, homelab monitoring, and integrations with specialized external services—without trying to replace mature software built for those specific roles[cite: 1].
 
-> **Project status:** Active early development — Spring Boot modular monolith with account management and the first shared family task board slice, using MySQL 8.x, Flyway migrations, and Docker Compose[cite: 1].
+> **Project status:** Active early development — Spring Boot modular monolith with account management, shared Family Board notes and tasks, MySQL 8.x, Flyway migrations, and Docker Compose[cite: 1].
 
 ---
 
@@ -62,6 +62,7 @@ src/main/java/it/homehub/
 │   └── users/       # utenti, ruoli e gestione account
 ├── modules/
 │   └── family/
+│       ├── board/   # note condivise, archivio e pagina Family Board
 │       └── tasks/   # attività condivise, persistenza e flussi del modulo
 └── web/             # pagine e controller trasversali
 
