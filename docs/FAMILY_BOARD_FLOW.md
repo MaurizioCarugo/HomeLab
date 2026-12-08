@@ -87,8 +87,8 @@ La Home rimane distinta dalla pagina Family Board e mantiene il riepilogo esiste
 7. Un utente anonimo non puo leggere o modificare dati del Family Board.
 8. Test automatici coprono permessi, ciclo di vita delle note e regressione dei flussi task.
 
-## Aspetti visuali da definire con i wireframe
+## Wireframe e comportamento responsive
 
-- Layout responsive della pagina unificata e delle sezioni Note/Attivita.
-- Forma visiva dell'evidenza, dell'archiviazione e dei messaggi di stato.
-- Presentazione degli stati vuoti e del riepilogo task nel Family Board.
+La prima bozza statica e disponibile in [wireframes/family-board.html](./wireframes/family-board.html), con i relativi stili in `wireframes/family-board.css`. Mostra la composizione desktop e mobile, oltre alle varianti vuota, sola lettura e archivio. Il mockup serve a validare struttura e gerarchia visiva; non e ancora il template applicativo.
+
+Da confermare durante la revisione visuale: forma definitiva dell'evidenza, densita delle liste, icone e presentazione del riepilogo task.
